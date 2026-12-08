@@ -18,9 +18,6 @@
 <meta name="twitter:image" content="https://furkiozknn.github.io/kale-savunmasi/docs/closeup.png">
 <meta name="theme-color" content="#201a14">
 <link rel="icon" type="image/png" href="assets/ui/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cinzel+Decorative:wght@700;900&family=EB+Garamond:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/fonts/stardos-stencil-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* 2026-11 Radical UI Rebirth: Ottoman Baroque · Fortress Bastion · Cartographic War Council */
@@ -978,7 +975,10 @@
       border-radius: 16px 16px 0 0;
       border-bottom: none;
       z-index: 20;
+      max-height: calc(100dvh - var(--top-h, 60px) - 16px);
+      overflow-y: auto;
     }
+    .cards { max-height: 46dvh; overflow-y: auto; }
     .sheet-handle { display: block; }
     .tw { display: flex; flex-direction: column; gap: 10px; }
     .tbtns { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; }
@@ -986,6 +986,12 @@
     .tbtns button { min-height: 48px; font-size: 14.5px; }
     .tbtns button.primary { min-height: 52px; font-size: 16px; width: 100%; }
   }
+  /* yatay telefonda alt panel sağdaki dalga kutusunun üstüne binmesin */
+  @media (pointer: coarse) and (min-width: 761px) and (max-height: 500px) {
+    #panel { left: 8px; right: auto; margin: 0; width: min(520px, calc(100% - 294px)); }
+  }
+  .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: left; margin-bottom: 14px; }
+  @media (max-width: 600px) { .guide-grid { grid-template-columns: 1fr; } }
 
   /* v2.1: sürüm etiketi, Yenilikler / Başarımlar kartı, 44 px dokunma hedefleri */
   .ocard button { min-height: 44px; }
@@ -1004,6 +1010,24 @@
   .ocard .achgrid li b { display: block; font-family: var(--font-heading); font-size: 13.5px; }
   .ocard .newach { margin: 8px 0 0; font-weight: 700; color: var(--brass-dark); }
   @media (max-width: 480px) { .ocard .achgrid { grid-template-columns: 1fr; } }
+  /* v2.3: kill streak pop and daily goals card */
+  #combo { position: fixed; left: 50%; top: 60%; transform: translate(-50%, -50%); z-index: 6; pointer-events: none; display: none; white-space: nowrap;
+    font-family: var(--font-display); font-size: 30px; letter-spacing: 2px; color: #fff9ed;
+    text-shadow: 0 2px 0 #2a1a0a, 0 0 3px #2a1a0a, 0 0 18px rgba(0, 0, 0, 0.55); }
+  #combo.on { display: block; }
+  #combo.hot { color: #fde68a; }
+  #combo.pop { animation: comboPop 0.22s ease-out; }
+  @keyframes comboPop { 0% { transform: translate(-50%, -50%) scale(1.35); } 100% { transform: translate(-50%, -50%) scale(1); } }
+  @media (prefers-reduced-motion: reduce) { #combo.pop { animation: none; } }
+  html[data-arena-reduced-motion] #combo.pop { animation: none; }
+  @media (max-width: 760px) { #combo { font-size: 24px; top: 56%; } }
+  .ocard .goals { margin: 12px auto 0; max-width: 380px; text-align: left; font-family: var(--font-heading); font-size: 13.5px; background: rgba(255, 252, 242, 0.6); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 12px; }
+  .ocard .goals b { display: block; color: var(--brass-dark); font-size: 13.5px; margin-bottom: 2px; }
+  .ocard .goals ul { list-style: none; margin: 0; padding: 0; }
+  .ocard .goals li { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; color: var(--ink-soft); }
+  .ocard .goals li.on { color: var(--ok); font-weight: 700; }
+  .ocard .goals em { font-style: normal; font-family: var(--font-num); flex: none; }
+  .ocard .goals small { display: block; margin-top: 2px; color: var(--ink-muted); font-size: 12px; }
 </style>
 <script>/*ARENA-KIT:BEGIN v1.3.2 sha256:ce77e23fab7c*/
 /* ARENA-KIT v1 — shared layer for the 21 Claude Game Arena games.
@@ -1897,7 +1921,7 @@ const EASE = {
 const his = (() => {
   const tweens = new Set();
   let stopT = 0, olcek = 1, travma = 0;
-  const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || (window.Arena && Arena.settings && Arena.settings.motion === false); } catch (e) { return false; } };
+  const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || (window.Arena && Arena.settings && (Arena.settings.reducedMotion === true || Arena.settings.motion === false)); } catch (e) { return false; } };
   const api = {
     EASE,
     tween(obj, hedef, sure = 0.3, ease = 'outCubic') {
@@ -1970,7 +1994,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
     <div class="logo"><img src="assets/ui/logo.png" alt="">Hisar<small id="tSub"></small></div>
   </div>
   <div class="hud-resources parch" id="topResources">
-    <div class="stat" id="sGold" title=""><svg class="ic" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#f59e0b" stroke="#78350f" stroke-width="1.2"/><circle cx="12" cy="12" r="7.5" stroke="#fef08a" stroke-width="0.8" stroke-dasharray="1.5 1.2"/><path d="M8.5 9.5c1.2-1.3 4.8-1.3 6 0m-6 4.5c1.2 1.3 4.8 1.3 6 0m-3.5-6.5v8" stroke="#78350f" stroke-width="1.4" stroke-linecap="round"/></svg> <span>0</span> <small class="unit">AKÇE</small></div>
+    <div class="stat" id="sGold" title=""><svg class="ic" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#f59e0b" stroke="#78350f" stroke-width="1.2"/><circle cx="12" cy="12" r="7.5" stroke="#fef08a" stroke-width="0.8" stroke-dasharray="1.5 1.2"/><path d="M8.5 9.5c1.2-1.3 4.8-1.3 6 0m-6 4.5c1.2 1.3 4.8 1.3 6 0m-3.5-6.5v8" stroke="#78350f" stroke-width="1.4" stroke-linecap="round"/></svg> <span>0</span> <small class="unit" id="uGold">AKÇE</small></div>
     <div class="stat" id="sLives" title=""><svg class="ic" viewBox="0 0 24 24" fill="none"><path d="M12 2.5L4 6v6.5c0 5 3.5 8.5 8 9.5 4.5-1 8-4.5 8-9.5V6l-8-3.5z" fill="#b91c1c" stroke="#450a0a" stroke-width="1.2"/><path d="M7 8.5h10v3c0 3.5-2 6-5 7-3-1-5-3.5-5-7v-3z" fill="#dc2626"/><path d="M9.5 10v2m5-2v2m-3-1v3" stroke="#fef2f2" stroke-width="1.2" stroke-linecap="round"/></svg> <span>0</span> <small class="unit" id="uLives">CAN</small></div>
     <div class="stat" id="sWave" title=""><svg class="ic" viewBox="0 0 24 24" fill="none"><path d="M4 18l5-9 3 4 5-8 3 13H4z" fill="#c2410c" stroke="#7c2d12" stroke-width="1.2"/><path d="M3 19h18" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round"/><circle cx="17" cy="5" r="2" fill="#f59e0b"/></svg> <span>0</span></div>
   </div>
@@ -1982,8 +2006,9 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
     <button id="bLang" aria-label="Dil (L)">EN</button>
   </div>
 </div>
-<div id="boss" class="parch"><div id="bossName"></div><div class="bar"><i id="bossBar"></i></div></div>
+<div id="boss" class="parch" role="status" aria-live="polite"><div id="bossName"></div><div class="bar"><i id="bossBar"></i></div></div>
 <div id="banner"></div>
+<div id="combo" aria-hidden="true"></div>
 
 <div id="wavebox" class="parch">
   <div class="lbl" id="tNext"></div>
@@ -1991,7 +2016,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
   <button id="bWave" class="primary pulse"></button>
 </div>
 
-<div id="panel" class="parch hidden"></div>
+<div id="panel" class="parch hidden" role="region"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="overlay"><div class="ocard parch" id="ocard" role="dialog" aria-modal="true"></div></div>
 
@@ -2043,12 +2068,12 @@ const STR = {
     cannonName: 'Top Tabyası', cannonDesc: 'Yavaş ama alan hasarı verir. Kalabalıkları dağıtır.',
     tarName: 'Katran Kazanı', tarDesc: 'Yavaşlatır, zamanla yakar, yere yapışkan katran bırakır.',
     dmg: 'Hasar', range: 'Menzil', rate: 'Atış / sn', kills: 'Avlanan', dps: 'Yanma / sn', slow: 'Yavaşlatma', splash: 'Alan',
-    upgrade: 'Geliştir', sell: 'Sat', sellConfirm: 'Satmak için tekrar dokun', unitLives: 'CAN', maxed: 'En üst seviye', target: 'Hedef', upgraded: '{name} geliştirildi',
+    upgrade: 'Geliştir', sell: 'Sat', sellConfirm: 'Satmak için tekrar dokun', sellConfirmKey: 'Satmak için tekrar S', unitGold: 'AKÇE', unitLives: 'CAN', maxed: 'En üst seviye', target: 'Hedef', upgraded: '{name} geliştirildi',
     mFirst: 'Öndeki', mStrong: 'En güçlü', mNear: 'En yakın',
     raider: 'Yağmacı', rider: 'Atlı', shield: 'Kalkanlı', ram: 'Koçbaşı',
-    blocked: 'Engellendi',
+    blocked: 'Zırhlı',
     useCannonTar: 'Top veya Katran kullanın!',
-    shieldHint: 'Kalkanlı Düşman! Oklar engelleniyor — Top Tabyası veya Katran Kazanı kullanın.',
+    shieldHint: 'Kalkanlı Düşman! Ok hasarı yarıdan fazla azalır — Top Tabyası veya Katran Kazanı kullanın.',
     early: 'Erken çağrı bonusu +{n} altın', cleared: 'Dalga temizlendi! +{n} altın', ramComing: 'Koçbaşı geliyor! Topları hazırla.',
     noGold: 'Yeterli altın yok', hint: 'Bir taş kaideye tıkla ve ilk kuleni kur.', built: '{name} kuruldu', sold: 'Kule satıldı +{n} altın',
     lostTitle: 'Hisar düştü', lostText: '{n}. dalgada surlar aşıldı.', winTitle: 'Zafer!', winText: '15 dalga boyunca hisarı korudun. Hisar ayakta!',
@@ -2063,11 +2088,12 @@ const STR = {
     guideTitle: 'Harp Meclisi Talimnamesi',
     guideSubtitle: 'Hisar Savunması Taktik Esasları ve Düşman İstihbaratı',
     guideRulesTitle: 'Kritik Savaş Kaideleri:',
-    guideRule1: '<b>Kalkanlı Birlikler (Dalga 5+):</b> Ağır zırh taşır, oklar işlemez! Top tabyası ve katran kazanı kurun.',
+    guideRule1: '<b>Kalkanlı Birlikler (Dalga 5+):</b> Ağır zırh taşır, ok hasarını yarıdan fazla (%55) azaltır! Top tabyası ve katran kazanı kurun.',
     guideRule2: '<b>Koçbaşı Kuşatması (Dalga 5, 10, 15):</b> Surları aşarsa 6 can götürür! Top atışlarını koçbaşına yoğunlaştırın.',
     guideRule3: '<b>Erken Çağrı Bonusu:</b> Mevcut dalga bitmeden sonrakini çağırarak hazineye ekstra altın kazandırın.',
     guideRule4: '<b>Yol Mühendisi (B):</b> Yola ve çayıra barikat kurun (20 altın), düşmanı kulelerin önünde dolaştırın. Yolu tamamen kapatan barikat kurulamaz.',
     wallBtn: 'Barikat', wallHint: 'Yol Mühendisi: yola ya da çayıra tıkla, barikat kur ({n} altın). Barikata tıkla: yık. B / Esc: çık.',
+    wallTapConfirm: 'Kurmak için aynı yere tekrar dokun ({n} altın)', wallTapRemove: 'Yıkmak için aynı yere tekrar dokun',
     wallBuilt: 'Barikat kuruldu', wallBuiltLonger: 'Barikat kuruldu · yol {n} m uzadı', wallRemoved: 'Barikat yıkıldı +{n} altın',
     wallBlocks: 'Yol kapanır: düşmanın hisara bir yolu kalmalı.', wallEnemy: 'Orada düşman var.', wallNoGround: 'Buraya barikat kurulamaz.', wallMax: 'En fazla {n} barikat.',
     // Arena (ortak katman)
@@ -2091,12 +2117,12 @@ const STR = {
     cannonName: 'Cannon Bastion', cannonDesc: 'Slow, but deals splash damage. Breaks up crowds.',
     tarName: 'Tar Cauldron', tarDesc: 'Slows, burns over time and leaves sticky tar on the road.',
     dmg: 'Damage', range: 'Range', rate: 'Shots / s', kills: 'Kills', dps: 'Burn / s', slow: 'Slow', splash: 'Splash',
-    upgrade: 'Upgrade', sell: 'Sell', sellConfirm: 'Tap again to sell', unitLives: 'LIVES', maxed: 'Max level', target: 'Target', upgraded: '{name} upgraded',
+    upgrade: 'Upgrade', sell: 'Sell', sellConfirm: 'Tap again to sell', sellConfirmKey: 'Press S again to sell', unitGold: 'GOLD', unitLives: 'LIVES', maxed: 'Max level', target: 'Target', upgraded: '{name} upgraded',
     mFirst: 'First', mStrong: 'Strongest', mNear: 'Nearest',
     raider: 'Raider', rider: 'Rider', shield: 'Shieldbearer', ram: 'Battering ram',
-    blocked: 'Blocked',
+    blocked: 'Armoured',
     useCannonTar: 'Use Cannons or Tar!',
-    shieldHint: 'Shieldbearer! Arrows are blocked — deploy Cannon Bastions or Tar Cauldrons.',
+    shieldHint: 'Shieldbearer! Arrow damage is cut by over half — deploy Cannon Bastions or Tar Cauldrons.',
     early: 'Early call bonus +{n} gold', cleared: 'Wave cleared! +{n} gold', ramComing: 'Battering ram incoming! Ready the cannons.',
     noGold: 'Not enough gold', hint: 'Click a stone pad to build your first tower.', built: '{name} built', sold: 'Tower sold +{n} gold',
     lostTitle: 'The fortress fell', lostText: 'The walls were breached on wave {n}.', winTitle: 'Victory!', winText: 'You held the fortress for 15 waves. It still stands!',
@@ -2111,11 +2137,12 @@ const STR = {
     guideTitle: 'Council of War Manual',
     guideSubtitle: 'Fortress Defense Tactical Principles & Threat Intel',
     guideRulesTitle: 'Critical Battle Rules:',
-    guideRule1: '<b>Shieldbearers (Wave 5+):</b> Heavy armour negates arrows! Deploy cannon bastions and tar cauldrons.',
+    guideRule1: '<b>Shieldbearers (Wave 5+):</b> Heavy armour cuts arrow damage by over half (55%)! Deploy cannon bastions and tar cauldrons.',
     guideRule2: '<b>Battering Rams (Waves 5, 10, 15):</b> Breaching costs 6 lives! Focus heavy artillery on the ram.',
     guideRule3: '<b>Early Call Bonus:</b> Calling the next wave before the road clears awards substantial bonus gold.',
     guideRule4: '<b>Path Engineer (B):</b> Raise barricades (20 gold) on the road and the meadow to march the enemy past your towers. A barricade that seals the way is refused.',
     wallBtn: 'Barricade', wallHint: 'Path Engineer: click the road or the meadow to raise a barricade ({n} gold). Click a barricade to tear it down. B / Esc: done.',
+    wallTapConfirm: 'Tap the same spot again to raise ({n} gold)', wallTapRemove: 'Tap the same spot again to tear down',
     wallBuilt: 'Barricade raised', wallBuiltLonger: 'Barricade raised · the road is {n} m longer', wallRemoved: 'Barricade torn down +{n} gold',
     wallBlocks: 'That seals the way: the enemy must keep a path to the fortress.', wallEnemy: 'An enemy is standing there.', wallNoGround: 'No barricade can go here.', wallMax: 'At most {n} barricades.',
     // Arena (shared layer)
@@ -2172,8 +2199,8 @@ function saveBest(n) { if (n > loadBest()) store.set('arena.hisar.best', String(
 const starsFor = (lives) => (lives >= START_LIVES ? 3 : lives >= START_LIVES / 2 ? 2 : 1);
 function loadStars() { return Math.max(0, Math.min(3, +store.get('arena.hisar.stars') || 0)); }
 function saveStars(n) { if (n > loadStars()) store.set('arena.hisar.stars', String(n)); }
-// ---------------------------------------------------------------- v2.1: version tag, news card, achievements
-const VERSION = { v: '2.1', tr: 'Kasım 2026', en: 'November 2026' };
+// ---------------------------------------------------------------- v2.2: version tag, news card, achievements
+const VERSION = { v: '2.3', tr: 'Aralık 2026', en: 'December 2026' };
 Object.assign(STR.tr, { news: 'Yenilikler', newsTitle: 'Neler yeni?', achTitle: 'Başarımlar', allGames: 'Tüm oyunlar', achNew: 'Yeni başarım: {name}',
   a_tower3: 'Üç sancak', a_tower3d: 'Okçu, top ve katran kulesini aynı anda ayakta tut', a_lvl2: 'Tam donanım', a_lvl2d: 'Bir kuleyi son seviyeye çıkar',
   a_kills100: 'Yüzler düştü', a_kills100d: 'Tek seferde 100 düşmanı alt et', a_ram: 'Koç kırıldı', a_ramd: 'Bir yıkım koçunu devir',
@@ -2185,16 +2212,18 @@ Object.assign(STR.en, { news: 'What’s new', newsTitle: 'What’s new', achTitl
   a_clean5: 'Solid wall', a_clean5d: 'Clear wave 5 without losing a life', a_wave10: 'Halfway there', a_wave10d: 'Clear wave 10',
   a_win: 'The fortress held', a_wind: 'Complete all 15 waves', a_flaw: 'Flawless', a_flawd: 'Win with all 20 lives', a_endless: 'Endless watch', a_endlessd: 'Reach wave 20 in endless mode' });
 const NEWS = {
-  tr: ['Başarımlar: 9 yeni rozet. Kazandıkların bu kartta görünür, yeni birini kazandığında ekranda haber verilir.',
-    'Ana menüde sürüm etiketi, bu Yenilikler kartı ve “Tüm oyunlar” bağlantısı var; ayarlarda da sürümü görürsün.',
-    'Dokunma hedefleri en az 44 piksel oldu; menü düğmeleri telefonda daha rahat basılıyor.',
-    'Paylaşım önizlemesi (Twitter kartı, tema rengi), Türkçe sayfa açıklaması ve 404 sayfası eklendi.',
-    'Kayıtların ve rekorun aynen korunur; oynanış değişmedi.'],
-  en: ['Achievements: 9 new badges. They show on this card, and a toast tells you when you earn one.',
-    'The title screen has a version tag, this What’s new card and an “All games” link; Settings shows the version too.',
-    'Touch targets are at least 44 px; menu buttons are easier to tap on a phone.',
-    'A share preview (Twitter card, theme colour), a Turkish page description and a 404 page were added.',
-    'Your saves and best wave are kept as they were; the gameplay is unchanged.'],
+  tr: ['Günlük hedefler: her gün 3 yeni hedef (düşman avla, dalga geç, kule yükselt…); ilerleme ana menüde görünür, tamamlanınca bildirim gelir.',
+    'Seri sayacı: kısa sürede art arda düşman devirince ekranda x3, x4… seri çıkar; en uzun seriniz kişisel rekor olarak saklanır.',
+    'Daha ağır vuruş hissi: koçbaşı yıkılınca ve kaleye düşman ulaşınca ekran sarsılır, destekleyen telefonlarda titreşim gelir (hareket azaltma ve titreşim ayarlarına uyar).',
+    'Dokunmatik barikat önizlemesi: barikat kipinde ilk dokunuş yeni rotayı gösterir, ikinci dokunuş barikatı kurar veya yıkar.',
+    'Güvenli kule satışı: klavyede S tuşu da tıpkı dokunmatik gibi iki adımlı onay ister; Günlük Meydan Okumada kapalı kule düğmesi canlı güncellemede açılmaz.',
+    'Kayıtların, başarımların ve oyun dengesi aynen korunur.'],
+  en: ['Daily goals: 3 new goals every day (defeat enemies, clear waves, upgrade towers…); progress shows on the title screen and a toast confirms each one.',
+    'Kill streak: chain kills in quick succession and x3, x4… appears on screen; your longest streak is kept as a personal best.',
+    'Heavier impact: the screen shakes when a ram falls or an enemy reaches the gate, and supporting phones vibrate (follows the Reduce motion and Vibration settings).',
+    'Touch barricade preview: in barricade mode, the first tap previews the new route and the second tap raises or tears down the barricade.',
+    'Safer tower selling: the S key now asks for a second press just like touch, and a banned tower in the Daily Challenge stays disabled when gold updates.',
+    'Your saves, achievements and game balance are kept as they were.'],
 };
 const ACH = ['tower3', 'lvl2', 'kills100', 'ram', 'clean5', 'wave10', 'win', 'flaw', 'endless'];
 function loadAch() { try { const o = JSON.parse(store.get('arena.hisar.ach')); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
@@ -2209,6 +2238,83 @@ function award(id) {
   toast(t('achNew', { name: t('a_' + id) }), 'good');
   sfx('upgrade');
 }
+// ---------------------------------------------------------------- v2.3: daily goals, kill streak, haptics (no effect on the simulation or balance)
+Object.assign(STR.tr, { goalsTitle: 'Bugünün hedefleri', goalDone: 'Hedef tamam: {name}', goalsAll: 'Bugünün tüm hedefleri tamam!', goalsLine: 'Günlük hedefler: {d}/3',
+  comboLabel: 'x{n} SERİ', comboBest: 'En uzun seri: x{n}', comboNewRec: 'yeni kişisel rekor!', comboRecord: 'Kişisel rekor seri: x{n}',
+  g_kills: '{n} düşman alt et', g_ram: '{n} koçbaşı devir', g_waves: '{n} dalga geç', g_upg: '{n} kule yükselt',
+  g_archer: 'Okçularla {n} düşman alt et', g_cannon: 'Toplarla {n} düşman alt et', g_tar: 'Katranla {n} düşman alt et', g_shield: '{n} Kalkanlı devir' });
+Object.assign(STR.en, { goalsTitle: 'Today’s goals', goalDone: 'Goal complete: {name}', goalsAll: 'All of today’s goals are done!', goalsLine: 'Daily goals: {d}/3',
+  comboLabel: 'x{n} STREAK', comboBest: 'Longest streak: x{n}', comboNewRec: 'new personal best!', comboRecord: 'Best streak: x{n}',
+  g_kills: 'Defeat {n} enemies', g_ram: 'Bring down {n} battering ram(s)', g_waves: 'Clear {n} waves', g_upg: 'Upgrade {n} towers',
+  g_archer: 'Defeat {n} enemies with archers', g_cannon: 'Defeat {n} enemies with cannons', g_tar: 'Defeat {n} enemies with tar', g_shield: 'Defeat {n} shielded enemies' });
+const GOAL_POOL = [{ k: 'kills', n: [60, 90, 130] }, { k: 'ram', n: [1, 1, 2] }, { k: 'waves', n: [4, 6, 8] }, { k: 'upg', n: [2, 3, 4] },
+  { k: 'archer', n: [30, 45, 60] }, { k: 'cannon', n: [25, 40, 55] }, { k: 'tar', n: [20, 30, 40] }, { k: 'shield', n: [8, 12, 18] }];
+const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+// 3 goals per local day, drawn with a private seeded generator (never the game's rand(), so the simulation stays untouched)
+function goalsFor(day) {
+  let s = Math.imul(day, 0x9E3779B1) >>> 0;
+  const r = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  const pool = GOAL_POOL.slice(), out = [];
+  for (let i = 0; i < 3; i++) { const g = pool.splice(Math.floor(r() * pool.length), 1)[0]; out.push({ k: g.k, n: g.n[Math.floor(r() * 3)] }); }
+  return out;
+}
+const goalText = g => t('g_' + g.k, { n: g.n });
+let goalsSt = null, goalsDirty = false;
+function goalsFlush() { if (goalsDirty && goalsSt) { goalsDirty = false; store.set('arena.hisar.goals', JSON.stringify(goalsSt)); } }
+function goalsLoad() {
+  const day = dayKey();
+  if (goalsSt && goalsSt.d === day) return goalsSt;
+  goalsFlush();
+  let o = null;
+  try { o = JSON.parse(store.get('arena.hisar.goals')); } catch (e) { o = null; }
+  goalsSt = o && typeof o === 'object' && o.d === day && o.p && typeof o.p === 'object' && !Array.isArray(o.p) ? o : { d: day, p: {} };
+  return goalsSt;
+}
+const goalProg = (st, g) => Math.max(0, Math.min(g.n, Math.floor(+st.p[g.k]) || 0));
+const goalDoneCount = () => { const st = goalsLoad(); return goalsFor(st.d).filter(g => goalProg(st, g) >= g.n).length; };
+function goalAdd(k, n = 1) {
+  if (AUTO) return; // the bot never touches the player's data
+  const st = goalsLoad(), g = goalsFor(st.d).find(x => x.k === k);
+  if (!g) return;
+  const before = goalProg(st, g);
+  if (before >= g.n) return;
+  st.p[k] = Math.min(g.n, before + n);
+  goalsDirty = true;
+  if (st.p[k] >= g.n) {
+    goalsFlush();
+    toast(t('goalDone', { name: goalText(g) }), 'good');
+    sfx('upgrade');
+    if (goalDoneCount() >= 3) toast(t('goalsAll'), 'good');
+  }
+}
+function goalsHtml() {
+  const st = goalsLoad(), gs = goalsFor(st.d), rec = loadRecords().combo;
+  return `<div class="goals"><b>${t('goalsTitle')} · ${goalDoneCount()}/3</b><ul>${gs.map(g => { const p = goalProg(st, g), ok = p >= g.n;
+    return `<li class="${ok ? 'on' : ''}"><span>${ok ? '★ ' : ''}${goalText(g)}</span><em>${p}/${g.n}</em></li>`; }).join('')}</ul>${rec >= 3 ? `<small>${t('comboRecord', { n: rec })}</small>` : ''}</div>`;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) goalsFlush(); });
+addEventListener('pagehide', goalsFlush);
+function loadRecords() { let o = null; try { o = JSON.parse(store.get('arena.hisar.records')); } catch (e) { o = null; } return { combo: o && Number.isFinite(+o.combo) && +o.combo > 0 ? Math.floor(+o.combo) : 0 }; }
+function saveComboRecord(n) { if (!AUTO && n >= 3 && n > loadRecords().combo) store.set('arena.hisar.records', JSON.stringify({ combo: n })); }
+// kill streak: kills less than 2.2 s of game time apart chain; from x3 on the count shows in the middle of the screen
+let comboN = 0, comboT = 0, comboBest = 0, comboRec0 = 0, comboNewRec = false;
+function comboKill() {
+  if (AUTO) return;
+  comboN = comboT > 0 ? comboN + 1 : 1;
+  comboT = 2.2;
+  if (comboN > comboBest) comboBest = comboN;
+  if (comboN < 3) return;
+  const el = document.getElementById('combo');
+  el.textContent = t('comboLabel', { n: comboN });
+  el.classList.add('on');
+  el.classList.toggle('hot', comboN >= 10);
+  if (!G.reduced) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  if (comboN === 5 || comboN % 10 === 0) { sfx('combo'); buzz(18); }
+}
+function comboReset() { comboN = 0; comboT = 0; document.getElementById('combo').classList.remove('on', 'pop', 'hot'); }
+function comboTick(dt) { if (comboT > 0 && (comboT -= dt) <= 0) comboReset(); }
+// short vibration (also guards against browsers where Arena's vibrate wrapper could not attach); silent for the bot and where unsupported
+function buzz(p) { if (AUTO || (ARENA && ARENA.settings && ARENA.settings.vibration === false) || !navigator.vibrate) return; try { navigator.vibrate(p); } catch (e) { /* refused */ } }
 const verText = () => `v${VERSION.v} · ${VERSION[lang] || VERSION.tr}`;
 function fillNews() {
   const have = loadAch(), n = ACH.filter(id => have[id]).length;
@@ -3033,16 +3139,19 @@ function mergeScenery(parts) {
 }
 const sceneryGeoLow = mergeScenery(sceneryPartsLow);
 const sceneryGeoHigh = mergeScenery(sceneryPartsHigh);
+for (const g of new Set([...sceneryPartsLow, ...sceneryPartsHigh])) g.dispose();
+sceneryPartsLow.length = sceneryPartsHigh.length = 0;
 const sceneryMesh = new THREE.Mesh(low ? sceneryGeoLow : sceneryGeoHigh, matV);
 sceneryMesh.castShadow = !low;
 sceneryMesh.receiveShadow = true;
 scene.add(sceneryMesh);
 
 // boats on the sea
+const boatProcGeo = merge([part(Box(1.2, 0.5, 3.2), 0x7a5232, 0, 0.25, 0), part(Box(0.9, 0.2, 2.6), 0x9c6f45, 0, 0.55, 0),
+  part(Cyl(0.06, 0.06, 3, 4), 0x5a3d22, 0, 2, 0.2), part(new THREE.PlaneGeometry(1.8, 2.2), 0xf5ead2, 0, 2.2, 0.25, 0, Math.PI / 2, 0)]);
+const boatProcMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
 const boats = [0, 1, 2, 3].map(i => {
-  const g = merge([part(Box(1.2, 0.5, 3.2), 0x7a5232, 0, 0.25, 0), part(Box(0.9, 0.2, 2.6), 0x9c6f45, 0, 0.55, 0),
-    part(Cyl(0.06, 0.06, 3, 4), 0x5a3d22, 0, 2, 0.2), part(new THREE.PlaneGeometry(1.8, 2.2), 0xf5ead2, 0, 2.2, 0.25, 0, Math.PI / 2, 0)]);
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(boatProcGeo, boatProcMat);
   m.castShadow = true;
   scene.add(m);
   return { m, x: [52, 61, 84, 104][i], z: [-22, 18, -6, 30][i], dir: i % 2 ? -1 : 1, sp: 1.2 + i * 0.35, lim: i < 2 ? 34 : 70 };
@@ -3088,21 +3197,22 @@ barBg.renderOrder = 10; barFg.renderOrder = 11;
 // there), the game keeps its original look. ?noassets forces the fallback.
 // The 2026-11 redesign builds the fortress and the tower bases in code (textured limestone in one style); the generated
 // fortress and tower-base files are no longer loaded.
-const MODEL_FILES = ['raider', 'rider', 'shield', 'ram', 'boat', 'head-archer', 'head-cannon', 'head-tar'];
+const MODEL_FILES = ['boat']; // enemies and tower crews use chibi sprites (assets/3d); their GLBs load only if a sprite fails
 const MODEL_YAW = { raider: -Math.PI / 2, rider: Math.PI, shield: -Math.PI / 2, 'head-archer': -Math.PI / 2, 'head-cannon': -Math.PI / 2 }; // turns each model to face +Z
 const HEAD_SIZE = { archer: 1.3, cannon: 1.5, tar: 1.2 }; // largest dimension of the turret model at level 1
 const models = {}, loadedModels = {};
 const assetState = { done: false, loaded: 0, total: MODEL_FILES.length };
+let gltfLoader = null;
 
 // geometry of a normalised model (pivot at the base centre, facing +Z) scaled so its largest side is `size`
 function sized(M, size) {
   const s = size / Math.max(M.size.x, M.size.y, M.size.z);
   return M.geo.clone().scale(s, s, s);
 }
-function loadAssets() {
-  if (params.has('noassets') || location.protocol === 'file:') return Promise.resolve(); // file:// blocks fetch anyway
-  const loader = new GLTFLoader();
-  const one = name => loader.loadAsync(`assets/models/${name}.glb`).then(gltf => {
+function loadModel(name) {
+  if (loadedModels[name] || models[name]) return Promise.resolve();
+  if (!gltfLoader) gltfLoader = new GLTFLoader();
+  return gltfLoader.loadAsync(`assets/models/${name}.glb`).then(gltf => {
     const parts = [];
     let map = null;
     gltf.scene.updateMatrixWorld(true);
@@ -3119,6 +3229,7 @@ function loadAssets() {
       map = map || o.material.map;
     });
     const geo = (parts.length > 1 ? mergeGeometries(parts) : parts[0]) || new THREE.BufferGeometry();
+    if (parts.length > 1) for (const p of parts) p.dispose();
     geo.rotateY(MODEL_YAW[name] || 0);
     geo.computeBoundingBox();
     const b = geo.boundingBox;
@@ -3126,9 +3237,16 @@ function loadAssets() {
     geo.computeVertexNormals();
     geo.computeBoundingBox();
     loadedModels[name] = { geo, size: geo.boundingBox.getSize(new THREE.Vector3()), mat: new THREE.MeshLambertMaterial({ map, flatShading: true }) };
-  }).catch(err => console.warn('[hisar] model not loaded, using the procedural one:', name, err?.message || err))
-    .finally(() => { assetState.loaded++; const b = $('bPlay'); if (b && !assetState.done) b.textContent = playLabel(); });
-  return Promise.all(MODEL_FILES.map(one));
+  }).catch(err => console.warn('[hisar] model not loaded, using the procedural one:', name, err?.message || err));
+}
+function tickAssetProgress() {
+  assetState.loaded++;
+  const b = $('bPlay');
+  if (b && !assetState.done) b.textContent = playLabel();
+}
+function loadAssets() {
+  if (params.has('noassets') || location.protocol === 'file:') return Promise.resolve(); // file:// blocks fetch anyway
+  return Promise.all(MODEL_FILES.map(name => loadModel(name).finally(tickAssetProgress)));
 }
 function playLabel() { return assetState.done || glFail ? t('play') + ' ▶' : t('loading', { n: assetState.loaded, m: assetState.total }); }
 // swap the procedural meshes for the loaded models (only the ones that loaded); safe to call again when a slow model
@@ -3139,7 +3257,7 @@ function applyAssets() {
   for (const k of fresh) models[k] = loadedModels[k];
   for (const k of ENEMY_KEYS) {
     const M = models[k];
-    if (!M || !fresh.includes(k)) continue;
+    if (!M || !fresh.includes(k) || SPR.on[k]) continue;
     const m = enemyMeshes[k];
     m.geometry.computeBoundingBox();
     const old = m.geometry.boundingBox.getSize(new THREE.Vector3());
@@ -3150,8 +3268,10 @@ function applyAssets() {
   }
   if (fresh.includes('boat')) {
     const M = models.boat, geo = sized(M, 3.6).translate(0, -0.3, 0);
-    boats[0].m.geometry.dispose();
+    const oldGeos = new Set(boats.map(b => b.m.geometry)), oldMats = new Set(boats.map(b => b.m.material));
     for (const b of boats) { b.m.geometry = geo; b.m.material = M.mat; }
+    for (const g of oldGeos) g.dispose();
+    for (const m of oldMats) m.dispose();
   }
   if (fresh.some(k => k.startsWith('head-'))) {
     const old = Object.values(headGeoCache);
@@ -3257,6 +3377,7 @@ scene.add(particles);
 // number is touched. If an image cannot load, the previous 3D models stay.
 const SPR = { on: {}, tex: {}, aspect: {}, mat: {} };
 const SPR_FILES = { raider: 'dusman-akinci', rider: 'dusman-atli', shield: 'dusman-kalkanli', ram: 'dusman-kocbasi', archer: 'okcubasi', cannon: 'topcu', tar: 'ziftci' };
+assetState.total = MODEL_FILES.length + Object.keys(SPR_FILES).length;
 const SPR_H = { raider: 3.2, rider: 3.5, shield: 3.5, ram: 4.4 }; // on-screen height of the enemy billboards (world units)
 const CREW_H = { archer: 3.4, cannon: 2.9, tar: 2.8 };
 const camUp = new THREE.Vector3(), _q2 = new THREE.Quaternion(), AXIS_Z = new THREE.Vector3(0, 0, 1);
@@ -3271,7 +3392,10 @@ function loadSprites() {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     SPR.tex[k] = tex; SPR.aspect[k] = tex.image.width / tex.image.height;
-  }).catch(err => console.warn('[hisar] sprite not loaded, keeping the model:', k, err?.message || err))));
+  }).catch(err => {
+    console.warn('[hisar] sprite not loaded, falling back to 3D model:', k, err?.message || err);
+    return loadModel(ENEMY_KEYS.includes(k) ? k : 'head-' + k);
+  }).finally(tickAssetProgress)));
 }
 function applySprites() {
   for (const k of ENEMY_KEYS) {
@@ -3387,6 +3511,12 @@ function stepPuffs(dt) {
     S.alive = alive;
   }
 }
+function clearPuffs() {
+  for (const S of puffSystems) {
+    S.life.fill(0); S.pos.fill(-999); S.rgba.fill(0); S.alive = 0; S.pts.visible = false;
+    S.geo.attributes.position.needsUpdate = S.geo.attributes.rgba.needsUpdate = true;
+  }
+}
 const rnd2 = (a = 1) => (frand() - 0.5) * 2 * a;
 // effect recipes
 const FX = {
@@ -3473,7 +3603,12 @@ function updateAmbientFx(dt, time) {
   updateFlags(time);
 }
 // sprite sizes are in world units: scale = half the drawing-buffer height over tan(fov / 2)
-function updatePuffScale() { glow.pts.material.uniforms.scale.value = smoke.pts.material.uniforms.scale.value = renderer.getDrawingBufferSize(new THREE.Vector2()).y / 2 / Math.tan(camera.fov * Math.PI / 360); }
+const _dbSize = new THREE.Vector2();
+let lastPuffPr = -1;
+function updatePuffScale() {
+  lastPuffPr = renderer.getPixelRatio();
+  glow.pts.material.uniforms.scale.value = smoke.pts.material.uniforms.scale.value = renderer.getDrawingBufferSize(_dbSize).y / 2 / Math.tan(camera.fov * Math.PI / 360);
+}
 
 // selection ring + range disc
 const ring = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.9, depthWrite: false }));
@@ -3613,9 +3748,9 @@ function routeFrom(path, d0, si, walls, F) {
 }
 let routes = paths.slice(), wallCount = 0;
 const progress = e => (e.p0 || 0) + (1 - (e.p0 || 0)) * e.d / e.path.len; // share of the march done, kept across a re-route
-function planRoutes(walls) { const F = flowField(walls); return { F, routes: paths.map((p, i) => routeFrom(p, 0, i, walls, F) || p) }; }
-function applyRoutes() {
-  const plan = planRoutes(cellWall);
+function planRoutes(walls, F = flowField(walls)) { return { F, routes: paths.map((p, i) => routeFrom(p, 0, i, walls, F) || p) }; }
+function applyRoutes(F) {
+  const plan = planRoutes(cellWall, F);
   routes = plan.routes;
   for (const e of G.enemies) {
     if (!e.alive || ENEMIES[e.type].fly) continue; // a flying unit (none yet) would keep its road over the barricades
@@ -3624,35 +3759,36 @@ function applyRoutes() {
   }
   refreshRouteLines();
 }
-// '' when a barricade may go on cell c, else the string key of the reason
-function wallProblem(c) {
-  if (c < 0 || !cellBuild[c] || cellWall[c]) return 'wallNoGround';
-  if (wallCount >= MAX_WALLS) return 'wallMax';
+// { why: '' when a barricade may go on cell c (with precomputed flowField F), else the string key of the reason }
+function wallCheck(c) {
+  if (c < 0 || !cellBuild[c] || cellWall[c]) return { why: 'wallNoGround', F: null };
+  if (wallCount >= MAX_WALLS) return { why: 'wallMax', F: null };
   const occupied = [];
   for (const e of G.enemies) {
     if (!e.alive || ENEMIES[e.type].fly) continue;
     samplePath(e.path, e.d, _gp);
     const a = cellOf(e.x, e.z), b = cellOf(_gp.x, _gp.z);
-    if (a === c || b === c) return 'wallEnemy';
+    if (a === c || b === c) return { why: 'wallEnemy', F: null };
     if (b >= 0) occupied.push(b);
   }
   cellWall[c] = 1;
   const F = flowField(cellWall);
   cellWall[c] = 0;
-  for (const p of paths) { samplePath(p, 0, _gp); if (!isFinite(F.dist[cellOf(_gp.x, _gp.z)])) return 'wallBlocks'; }
-  for (const b of occupied) if (!isFinite(F.dist[b])) return 'wallBlocks';
-  return '';
+  for (const p of paths) { samplePath(p, 0, _gp); if (!isFinite(F.dist[cellOf(_gp.x, _gp.z)])) return { why: 'wallBlocks', F: null }; }
+  for (const b of occupied) if (!isFinite(F.dist[b])) return { why: 'wallBlocks', F: null };
+  return { why: '', F };
 }
+const wallProblem = c => wallCheck(c).why;
 const routeLen = () => routes.reduce((s, r) => s + r.len, 0);
 function placeWall(c, free = false) {
   if (!G.running || G.over || G.paused) return 'over';
-  const why = wallProblem(c);
+  const { why, F } = wallCheck(c);
   if (why) { if (!free) { toast(t(why, { n: MAX_WALLS }), 'bad'); sfx('deny'); } return why; }
   if (!free && G.gold < WALL_COST) { toast(t('noGold'), 'bad'); sfx('deny'); return 'noGold'; }
   const before = routeLen();
   if (!free) { G.gold -= WALL_COST; G.wallsBuilt = (G.wallsBuilt || 0) + 1; }
   cellWall[c] = 1; wallCount++;
-  applyRoutes();
+  applyRoutes(F);
   drawWalls();
   if (!free) {
     const x = cellX(c), z = cellZ(c), gain = Math.round((routeLen() - before) / 2);
@@ -3740,7 +3876,7 @@ function ribbon(mesh, path) {
   g.setIndex(idx);
   mesh.geometry = g;
 }
-let wallMode = false, hoverCell = -2, shownRoutes = null;
+let wallMode = false, hoverCell = -2, wallPreviewCell = -1, shownRoutes = null;
 function showRouteLines(list, ok = true) {
   if (list !== shownRoutes) { list.forEach((r, i) => ribbon(routeLines[i], r)); shownRoutes = list; }
   routeMat.color.set(ok ? 0xffc23d : 0xef4444);
@@ -3767,11 +3903,11 @@ function hoverWall(c) {
   ghost.visible = true;
   if (cellWall[c]) { ghostMat.color.set(0xfbbf24); ghost.scale.set(1.06, 1.06, 1.06); showRouteLines(routes); return; } // a click tears it down
   ghost.scale.set(1, 1, 1);
-  const why = wallProblem(c), ok = !why && G.gold >= WALL_COST;
+  const { why, F } = wallCheck(c), ok = !why && G.gold >= WALL_COST;
   ghostMat.color.set(ok ? 0x86efac : 0xf87171);
   if (why) { showRouteLines(routes, why !== 'wallBlocks'); return; }
   cellWall[c] = 1;
-  const plan = planRoutes(cellWall);
+  const plan = planRoutes(cellWall, F);
   cellWall[c] = 0;
   showRouteLines(plan.routes);
 }
@@ -3784,6 +3920,7 @@ function setWallMode(on) {
   ghost.visible = false;
   for (const m of routeLines) m.visible = on;
   hoverCell = -2;
+  wallPreviewCell = -1;
   if (on) { closePanel(); showRouteLines(routes); toast(t('wallHint', { n: WALL_COST })); }
 }
 
@@ -3893,6 +4030,13 @@ function kill(e, tower) {
   if (e.type === 'ram') award('ram');
   if (tower) tower.kills++;
   addGold(e.gold);
+  if (!AUTO) { // v2.3 feedback and goals: presentation only
+    comboKill();
+    goalAdd('kills');
+    if (tower) goalAdd(tower.type);
+    if (e.type === 'shield') goalAdd('shield');
+    if (e.type === 'ram') { goalAdd('ram'); buzz([30, 20, 60]); if (!G.reduced) shake = Math.max(shake, 0.35); }
+  }
   emit(e.x, 0.9, e.z, e.type === 'ram' ? 40 : 12, e.type === 'ram' ? 0x8a6a4a : 0xd9c7a0, 3.5, 0.7);
   floatText('+' + e.gold, e.x, ENEMIES[e.type].h * ENEMY_SCALE[e.type] + 0.55 + e.gy, e.z, 'gold');
   sfx('coin');
@@ -3906,6 +4050,7 @@ function reachEnd(e) {
     f.style.transition = 'none'; f.style.opacity = '1';
     requestAnimationFrame(() => { f.style.transition = 'opacity .7s'; f.style.opacity = '0'; });
   }
+  if (!AUTO) { buzz([40, 30, 40]); if (!G.reduced) shake = Math.max(shake, 0.22); }
   emit(25, 1.5, e.z * 0.3, 18, 0xb91c1c, 3, 0.6);
   sfx('hurt');
   updateHUD();
@@ -3926,6 +4071,7 @@ function buildTower(pad, type) {
   if (new Set(G.towers.map(x => x.type)).size >= 3) award('tower3');
   emit(pad.x, 0.6, pad.z, 22, 0xcbbd9f, 4, 0.6);
   FX.dust(pad.x, pad.z, 10);
+  buzz(12);
   sfx('build');
   if (!AUTO) toast(t('built', { name: t(type + 'Name') }), 'good');
   updateHUD();
@@ -3962,6 +4108,8 @@ function upgradeTower(tw) {
   if (G.gold < cost) { toast(t('noGold'), 'bad'); sfx('deny'); return; }
   G.gold -= cost; tw.spent += cost; tw.level++;
   if (tw.level >= 2) award('lvl2');
+  goalAdd('upg');
+  buzz([15, 20, 15]);
   makeTowerMesh(tw);
   emit(tw.pad.x, 2.5, tw.pad.z, 26, ACCENT, 4, 0.7);
   FX.dust(tw.pad.x, tw.pad.z, 8);
@@ -4019,6 +4167,7 @@ function fire(tw, e) {
 
 // ---------------------------------------------------------------- simulation
 function update(dt) {
+  if (!AUTO) comboTick(dt);
   // spawning
   if (G.queue.length) {
     G.waveTime += dt;
@@ -4116,6 +4265,7 @@ function update(dt) {
       saveBest(G.wave);
     }
     sfx('clear');
+    if (!AUTO) { goalAdd('waves'); goalsFlush(); saveComboRecord(comboBest); buzz(20); }
     if (G.wave >= 5 && G.lives >= START_LIVES) award('clean5');
     if (G.wave >= 10) award('wave10');
     if (G.endless && G.wave >= 20) award('endless');
@@ -4127,7 +4277,7 @@ function update(dt) {
 }
 
 // ---------------------------------------------------------------- per-frame visuals
-let shake = 0;
+let shake = 0, waterT = 0, waterInit = false;
 const camRight = new THREE.Vector3(), camFwd = new THREE.Vector3();
 const enemyCounts = { raider: 0, rider: 0, shield: 0, ram: 0 }; // reused scratch to avoid per-frame allocation
 function updateVisuals(dt, time) {
@@ -4254,15 +4404,21 @@ function updateVisuals(dt, time) {
   pAlive = alive;
 
   // ambient life: water, boats, camp smoke
-  const wp = water.geometry.attributes.position, wc = water.geometry.attributes.color;
-  for (let i = 0; i < wp.count; i++) {
-    const x = waterBase[i * 3], z = waterBase[i * 3 + 2], i3 = i * 3;
-    const y = Math.sin(x * 0.35 + time * 1.1) * 0.12 + Math.cos(z * 0.28 + time * 0.8) * 0.1 + Math.sin((x + z) * 0.6 + time * 2.2) * 0.04;
-    wp.array[i3 + 1] = y;
-    const f = smoothstep(0.15, 0.26, y) * 0.45; // whitecaps on the crests
-    wc.array[i3] = waterTint[i3] + (0.9 - waterTint[i3]) * f; wc.array[i3 + 1] = waterTint[i3 + 1] + (0.93 - waterTint[i3 + 1]) * f; wc.array[i3 + 2] = waterTint[i3 + 2] + (0.94 - waterTint[i3 + 2]) * f;
+  waterT -= dt;
+  if (!waterInit || (dt > 0 && !G.reduced && waterT <= 0)) {
+    waterInit = true;
+    waterT = low ? 0.066 : 0.033;
+    const wp = water.geometry.attributes.position, wc = water.geometry.attributes.color;
+    const wpa = wp.array, wca = wc.array;
+    for (let i = 0; i < wp.count; i++) {
+      const i3 = i * 3, x = waterBase[i3], z = waterBase[i3 + 2];
+      const y = Math.sin(x * 0.35 + time * 1.1) * 0.12 + Math.cos(z * 0.28 + time * 0.8) * 0.1 + Math.sin((x + z) * 0.6 + time * 2.2) * 0.04;
+      wpa[i3 + 1] = y;
+      const f = smoothstep(0.15, 0.26, y) * 0.45; // whitecaps on the crests
+      wca[i3] = waterTint[i3] + (0.9 - waterTint[i3]) * f; wca[i3 + 1] = waterTint[i3 + 1] + (0.93 - waterTint[i3 + 1]) * f; wca[i3 + 2] = waterTint[i3 + 2] + (0.94 - waterTint[i3 + 2]) * f;
+    }
+    wp.needsUpdate = wc.needsUpdate = true;
   }
-  wp.needsUpdate = wc.needsUpdate = true;
   foamTex.offset.set(Math.sin(time * 0.9) * 0.06, time * 0.02); // surf washing in and out
   shoreFoam.material.opacity = 0.62 + Math.sin(time * 0.9) * 0.22;
   for (const b of boats) {
@@ -4271,6 +4427,7 @@ function updateVisuals(dt, time) {
     b.m.position.set(b.x + Math.sin(time * 0.3 + b.x) * 2, -0.45 + Math.sin(time * 1.4 + b.x) * 0.08, b.z);
     b.m.rotation.set(Math.sin(time * 1.2 + b.x) * 0.04, b.dir > 0 ? 0 : Math.PI, Math.cos(time * 1.1) * 0.05);
   }
+  if (renderer.getPixelRatio() !== lastPuffPr) updatePuffScale();
   stepPuffs(dt);
   updateAmbientFx(dt, time);
   if (wallMode) chevronTex.offset.y -= dt * 1.2; // the route preview flows towards the gate
@@ -4299,12 +4456,13 @@ function showRing(x, z, r) { ring.position.set(x, 0.36, z); disc.position.set(x,
 function hideRing() { ring.visible = disc.visible = false; }
 
 const panel = document.getElementById('panel');
-let panelKey = '', tapTowerPad = null;
+let panelKey = '', tapTowerPad = null, sellArmTimer = 0;
 const restoreControls = () => {
   controls.enableRotate = true;
+  controls.enablePan = true;
   tapTowerPad = null;
 };
-function closePanel() { sel = null; panelKey = ''; panel.classList.add('hidden'); hideRing(); refreshPadColors(); restoreControls(); }
+function closePanel() { clearTimeout(sellArmTimer); sel = null; panelKey = ''; panel.classList.add('hidden'); hideRing(); refreshPadColors(); restoreControls(); }
 function selectPad(pad) {
   if (!pad) { closePanel(); return; }
   if (pad.tower) showTower(pad.tower); else showBuild(pad);
@@ -4314,7 +4472,8 @@ const closeBtn = () => `<button class="x" data-act="close" aria-label="${t('clos
 function showBuild(pad) {
   sel = { pad };
   panelKey = '';
-  panel.innerHTML = `<div class="sheet-handle" data-act="close" aria-label="${t('close')}"></div><div class="ph"><span>${t('build')}</span>${closeBtn()}</div><div class="cards">` +
+  panel.setAttribute('aria-label', t('build'));
+  panel.innerHTML = `<div class="sheet-handle" data-act="close" aria-hidden="true"></div><div class="ph"><span>${t('build')}</span>${closeBtn()}</div><div class="cards">` +
     TOWER_KEYS.map((k, i) => {
       const c = TOWERS[k].cost[0];
       const shut = G.dailyBan === k; // the daily challenge closes one tower type
@@ -4345,7 +4504,8 @@ function showTower(tw) {
     rows += `<div><span>${t('kills')}</span><b data-live="kills"></b></div>`;
     const up = nx !== null ? T.cost[nx] : 0;
     const modeName = { first: t('mFirst'), strong: t('mStrong'), near: t('mNear') }[tw.mode];
-    panel.innerHTML = `<div class="sheet-handle" data-act="close" aria-label="${t('close')}"></div><div class="ph"><span>${ico(tw.type)} ${t(tw.type + 'Name')}<span class="lvl">${[0, 1, 2].map(i => `<i class="${i <= L ? 'on' : ''}"></i>`).join('')}</span></span>${closeBtn()}</div>
+    panel.setAttribute('aria-label', t(tw.type + 'Name'));
+    panel.innerHTML = `<div class="sheet-handle" data-act="close" aria-hidden="true"></div><div class="ph"><span>${ico(tw.type)} ${t(tw.type + 'Name')}<span class="lvl">${[0, 1, 2].map(i => `<i class="${i <= L ? 'on' : ''}"></i>`).join('')}</span></span>${closeBtn()}</div>
       <div class="tw"><div class="tstats">${rows}</div><div class="tbtns">
         <button class="primary" data-act="upgrade" data-cost="${nx === null ? '' : up}">${nx === null ? t('maxed') : `${ico('upgrade')} ${t('upgrade')} · ${ico('gold')} ${up}`}</button>
         <div class="tbtns-sub">
@@ -4360,7 +4520,7 @@ function showTower(tw) {
 }
 function updatePanelLive() {
   if (!sel) return;
-  if (!sel.tower) { panel.querySelectorAll('[data-act="build"]').forEach(b => { b.disabled = G.gold < TOWERS[b.dataset.type].cost[0]; }); return; }
+  if (!sel.tower) { panel.querySelectorAll('[data-act="build"]').forEach(b => { b.disabled = G.dailyBan === b.dataset.type || G.gold < TOWERS[b.dataset.type].cost[0]; }); return; }
   const tw = sel.tower, kills = panel.querySelector('[data-live="kills"]'), refund = panel.querySelector('[data-live="refund"]'), up = panel.querySelector('[data-act="upgrade"]');
   if (kills) kills.textContent = tw.kills;
   if (refund) refund.textContent = Math.floor(tw.spent * 0.7);
@@ -4379,6 +4539,17 @@ function cycleMode(tw) {
   showTower(tw);
   sfx('click');
 }
+function armOrSell(b, fromKey = false) {
+  if (!sel?.tower) return;
+  const btn = b || panel.querySelector('[data-act="sell"]');
+  if (!btn) return;
+  if (btn.dataset.onay === '1') { clearTimeout(sellArmTimer); sellTower(sel.tower); return; }
+  const eski = btn.innerHTML;
+  btn.dataset.onay = '1';
+  btn.textContent = t(fromKey ? 'sellConfirmKey' : 'sellConfirm');
+  clearTimeout(sellArmTimer);
+  sellArmTimer = setTimeout(() => { if (btn.isConnected && btn.dataset.onay === '1') { btn.dataset.onay = ''; btn.innerHTML = eski; updatePanelLive(); } }, 2500);
+}
 panel.addEventListener('click', ev => {
   const b = ev.target.closest('button, [data-act]');
   if (!b || b.disabled) return;
@@ -4387,10 +4558,7 @@ panel.addEventListener('click', ev => {
   if (act === 'close') closePanel();
   else if (act === 'build' && sel) { if (buildTower(sel.pad, b.dataset.type)) { if (isCoarse()) closePanel(); else showTower(sel.pad.tower); } } // phone: the tower sheet sat over Wave/Start, its Sell took the next tap
   else if (act === 'upgrade' && sel?.tower) upgradeTower(sel.tower);
-  else if (act === 'sell' && sel?.tower) { // two taps: the first only arms the button
-    if (b.dataset.onay === '1') sellTower(sel.tower);
-    else { const eski = b.innerHTML; b.dataset.onay = '1'; b.textContent = t('sellConfirm'); setTimeout(() => { if (b.isConnected && b.dataset.onay === '1') { b.dataset.onay = ''; b.innerHTML = eski; } }, 2500); }
-  }
+  else if (act === 'sell' && sel?.tower) armOrSell(b, false); // two taps: the first only arms the button
   else if (act === 'mode' && sel?.tower) cycleMode(sel.tower);
 });
 panel.addEventListener('mouseover', ev => {
@@ -4437,6 +4605,7 @@ canvas.addEventListener('pointerdown', ev => {
     if (tapTowerPad) {
       // Tap started on a tower or pad: temporarily suppress OrbitControls rotation/panning
       controls.enableRotate = false;
+      controls.enablePan = false;
     }
   } else {
     multi = true;
@@ -4449,7 +4618,7 @@ canvas.addEventListener('pointercancel', ev => {
   restoreControls();
 });
 canvas.addEventListener('pointermove', ev => {
-  lastMove = { x: ev.clientX, y: ev.clientY };
+  if (ev.pointerType !== 'touch') lastMove = { x: ev.clientX, y: ev.clientY };
   if (down && tapTowerPad) {
     const moved = Math.hypot(ev.clientX - down.x, ev.clientY - down.y);
     const slop = isCoarse() ? 14 : 6;
@@ -4476,14 +4645,36 @@ canvas.addEventListener('pointerup', ev => {
     if (controls.sphericalDelta) controls.sphericalDelta.set(0, 0, 0);
     if (controls.panOffset) controls.panOffset.set(0, 0, 0);
   }
-  if (wallMode && !p) { const c = groundCell(ev.clientX, ev.clientY); if (cellWall[c]) removeWall(c); else placeWall(c); hoverCell = -2; return; }
+  if (wallMode && !p) {
+    const c = groundCell(ev.clientX, ev.clientY);
+    if (ev.pointerType === 'touch') {
+      lastMove = null;
+      if (c < 0 || (!cellBuild[c] && !cellWall[c])) { wallPreviewCell = -1; hoverCell = -2; hoverWall(-1); toast(t('wallNoGround'), 'bad'); sfx('deny'); return; }
+      if (wallPreviewCell !== c) {
+        if (!cellWall[c]) {
+          const { why } = wallCheck(c);
+          if (why) { wallPreviewCell = -1; hoverCell = -2; hoverWall(c); toast(t(why, { n: MAX_WALLS }), 'bad'); sfx('deny'); return; }
+          if (G.gold < WALL_COST) { wallPreviewCell = -1; hoverCell = -2; hoverWall(c); toast(t('noGold'), 'bad'); sfx('deny'); return; }
+        }
+        wallPreviewCell = c; hoverCell = -2; hoverWall(c);
+        toast(cellWall[c] ? t('wallTapRemove') : t('wallTapConfirm', { n: WALL_COST }));
+        sfx('click');
+        return;
+      }
+      wallPreviewCell = -1;
+    }
+    if (cellWall[c]) removeWall(c); else placeWall(c);
+    hoverCell = -2;
+    if (ev.pointerType === 'touch') hoverWall(-1);
+    return;
+  }
   if (wallMode) setWallMode(false);
   selectPad(p);
 });
 
 // ---------------------------------------------------------------- HUD
 const $ = id => document.getElementById(id);
-function bump(id) { $(id).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 350 }); }
+function bump(id) { if (!G.reduced) $(id).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 350 }); }
 let lastGold = -1, previewKey = '';
 function updateHUD() {
   $('sGold').querySelector('span').textContent = G.gold;
@@ -4614,6 +4805,7 @@ function clearFloatText() {
   }
 }
 function applyLang() {
+  if ($('uGold')) $('uGold').textContent = t('unitGold');
   if ($('uLives')) $('uLives').textContent = t('unitLives');
   document.documentElement.lang = lang; if (ARENA) ARENA.lang(lang);
   $('tSub').textContent = t('sub');
@@ -4624,6 +4816,7 @@ function applyLang() {
   tip('bWall', 'wallBtn', 'B'); tip('bSpeed', 'speed', 'F'); tip('bPause', 'pause', 'P'); tip('bSound', 'sound'); tip('bLang', 'language', 'L');
   $('bossName').textContent = t('ram');
   $('tNext').textContent = t('next');
+  if (comboN >= 3) $('combo').textContent = t('comboLabel', { n: comboN });
   previewKey = '';
   updateHUD();
   if (sel) { if (sel.tower) showTower(sel.tower); else showBuild(sel.pad); }
@@ -4660,11 +4853,14 @@ function setPaused(on) {
   G.paused = on;
   if (on) setWallMode(false);
   $('bPause').innerHTML = on ? GLYPH.play : GLYPH.pause;
+  $('bPause').setAttribute('aria-pressed', on);
+  $('combo').classList.toggle('on', !on && comboN >= 3 && comboT > 0);
   if (on) showScreen('pause'); else hideScreen();
   updateHUD();
 }
 $('bPause').onclick = () => setPaused(!G.paused);
 $('bPause').innerHTML = GLYPH.pause;
+$('bPause').setAttribute('aria-pressed', false);
 // the sound button mutes everything and brings back the volume from before the mute
 let unmuteVolume = 0.8;
 $('bSound').onclick = () => {
@@ -4673,7 +4869,7 @@ $('bSound').onclick = () => {
   applyVolumes(); saveSettings(); refreshSoundBtn();
   if (screen === 'settings') showScreen('settings');
 };
-function refreshSoundBtn() { $('bSound').innerHTML = ico(settings.master > 0.001 ? 'sound-on' : 'sound-off'); }
+function refreshSoundBtn() { const on = settings.master > 0.001; $('bSound').innerHTML = ico(on ? 'sound-on' : 'sound-off'); $('bSound').setAttribute('aria-pressed', on); }
 function toggleMusic() { initAudio(); settings.musicOn = !settings.musicOn; applyVolumes(); saveSettings(); toast(t(settings.musicOn ? 'musicOn' : 'musicOff')); }
 function toggleSfx() { initAudio(); settings.sfxOn = !settings.sfxOn; applyVolumes(); saveSettings(); toast(t(settings.sfxOn ? 'sfxOn' : 'sfxOff')); }
 
@@ -4722,7 +4918,7 @@ window.addEventListener('keydown', ev => {
   else if (k === 'b') { initAudio(); if (!G.paused) setWallMode(!wallMode); }
   else if (sel && !sel.tower && ['1', '2', '3'].includes(k)) { if (buildTower(sel.pad, TOWER_KEYS[+k - 1])) showTower(sel.pad.tower); }
   else if (sel?.tower && k === 'u') upgradeTower(sel.tower);
-  else if (sel?.tower && k === 's') sellTower(sel.tower);
+  else if (sel?.tower && k === 's') armOrSell(null, true);
   else if (sel?.tower && k === 't') cycleMode(sel.tower);
 });
 
@@ -4750,7 +4946,14 @@ function restoreRun(s) {
     tw.mode = ['first', 'strong', 'near'].includes(d.mode) ? d.mode : 'first';
     tw.spent = d.spent | 0; tw.kills = d.kills | 0; tw.yaw = +d.yaw || 0;
   }
-  for (const c of Array.isArray(s.walls) ? s.walls : []) if (Number.isInteger(c)) placeWall(c, true); // each one is checked again
+  const savedWalls = Array.isArray(s.walls) ? s.walls.filter(c => Number.isInteger(c) && c >= 0 && c < NC && cellBuild[c]) : [];
+  if (savedWalls.length) {
+    for (const c of savedWalls) if (!cellWall[c] && wallCount < MAX_WALLS) { cellWall[c] = 1; wallCount++; }
+    const F = flowField(cellWall);
+    const valid = paths.every(p => { samplePath(p, 0, _gp); return isFinite(F.dist[cellOf(_gp.x, _gp.z)]); });
+    if (valid) { applyRoutes(F); drawWalls(); }
+    else { cellWall.fill(0); wallCount = 0; for (const c of savedWalls) placeWall(c, true); }
+  }
 }
 
 // ---------------------------------------------------------------- screens
@@ -4769,15 +4972,17 @@ function showScreen(name) {
 }
 function hideScreen() { screen = null; overlay.classList.add('hidden'); document.activeElement?.blur?.(); }
 function openGuide(from) { guideFrom = from; showScreen('guide'); }
+const onPortal = () => !!(ARENA && ARENA.portal && ARENA.portal.name !== 'none');
 function fillTitle() {
-  const best = loadBest(), run = loadRun();
+  const best = loadBest(), run = loadRun(), portal = onPortal();
   ocard.innerHTML = `<img class="chibi l" src="assets/3d/okcubasi.webp" alt=""><img class="chibi r" src="assets/3d/acemi-asker.webp" alt=""><img class="crest" src="assets/ui/logo.png" alt=""><h1>Hisar<small>${t('sub')}</small></h1><p>${t('intro')}</p>
     <div class="row"><button class="primary big" id="bPlay" data-key="play" data-focus ${assetState.done && !glFail ? '' : 'disabled'}>${playLabel()}</button>${run ? `<button class="big" id="bCont" data-key="cont" ${assetState.done && !glFail ? '' : 'disabled'}>${t('continue', { n: run.wave + 1 })}</button>` : ''}</div>
     ${ARENA ? `<div class="row"><button id="bDaily" data-key="daily" ${assetState.done && !glFail ? '' : 'disabled'}>${ico('wave')} ${t('daily')} <small>(${dailyInfo()})</small></button></div>` : ''}
     <div class="row"><button id="bGuide" data-key="guide">${ico('target')} ${t('guide')}</button><button id="bSet" data-key="set">${GLYPH.gear} ${t('settings')}</button><button id="bLang2" data-key="lang">${lang === 'tr' ? 'English' : 'Türkçe'}</button></div>
+    ${goalsHtml()}
     <p class="ctl">${t(COARSE ? 'controlsTouch' : 'controls')}</p>${best ? `<div class="best">${ico('trophy')} ${t('best', { n: best })}${loadStars() ? ` · ${starRow(loadStars())}` : ''}</div>` : ''}
-    <div class="links"><button id="bNews" data-key="news">${verText()} · ${t('news')}</button><a id="aHub" href="https://furkiozknn.github.io/" target="_blank" rel="noopener">${t('allGames')}</a></div>
-    <a class="foot" href="${ARENA_URL}" target="_blank" rel="noopener">${t('footer')}</a>`;
+    <div class="links"><button id="bNews" data-key="news">${verText()} · ${t('news')}</button>${portal ? '' : `<a id="aHub" href="https://furkiozknn.github.io/" target="_blank" rel="noopener">${t('allGames')}</a>`}</div>
+    ${portal ? `<span class="foot">${t('footer')}</span>` : `<a class="foot" href="${ARENA_URL}" target="_blank" rel="noopener">${t('footer')}</a>`}`;
   $('bNews').onclick = () => showScreen('news');
   $('bPlay').onclick = () => startGame(null);
   if (run) $('bCont').onclick = () => startGame(loadRun());
@@ -4801,7 +5006,7 @@ function fillPause() {
 }
 function fillGuide() {
   ocard.innerHTML = `<h2>${t('guideTitle')}</h2><p style="font-size:15px;color:var(--ink-soft);margin-bottom:14px">${t('guideSubtitle')}</p>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left;margin-bottom:14px">
+    <div class="guide-grid">
       <div style="background:rgba(255,252,242,0.7);border:1px solid var(--rule);border-radius:4px;padding:8px 10px">
         <b style="display:flex;align-items:center;gap:6px;font-family:var(--font-heading);font-size:13.5px;color:#854d0e">${ico('archer')} ${t('archerName')}</b>
         <small style="font-size:12px;color:var(--ink-soft);display:block;margin-top:4px">${t('archerDesc')}</small>
@@ -4880,10 +5085,12 @@ function fillOver() {
     ${endStars ? `<div class="newbest">${starRow(endStars)} ${t('starsLine', { n: endStars })}</div>` : ''}
     ${endRecord ? `<div class="newbest">${ico('trophy')} ${t('newBest')}</div>` : ''}
     <div class="estats"><div><b>${G.wave}</b><small>${t('statWave')}</small></div><div><b>${G.kills}</b><small>${t('statKills')}</small></div><div><b>${G.goldEarned}</b><small>${t('statGold')}</small></div><div><b>${G.built}</b><small>${t('statTowers')}</small></div></div>
+    ${comboBest >= 3 ? `<p class="ctl">${t('comboBest', { n: comboBest })}${comboNewRec ? ' · ' + t('comboNewRec') : ''}</p>` : ''}
+    ${AUTO ? '' : `<p class="ctl">${t('goalsLine', { d: goalDoneCount() })}</p>`}
     ${runAch.length ? `<p class="newach">★ ${runAch.map(id => t('a_' + id)).join(' · ')}</p>` : ''}
     ${G.dailyRec ? `<p class="ctl">${t('dailyOver', { s: G.dailyRec.streak, b: G.dailyRec.best })}</p>` : ''}
     <div class="row"><button class="primary big" id="bAgain" data-key="again" data-focus>${t('again')}</button>${win ? `<button class="big" id="bEndless" data-key="endless">${t('endless')}</button>` : ''}${ARENA ? `<button class="big" id="bShare" data-key="share">${t('share')}</button>` : ''}<button class="big" id="bMenu" data-key="menu">${t('mainMenu')}</button></div>
-    ${ARENA ? `<a class="foot" id="aOther" href="https://furkiozknn.github.io/${otherGame()}/" target="_blank" rel="noopener">${t('another')}</a>` : ''}`;
+    ${ARENA && !onPortal() ? `<a class="foot" id="aOther" href="https://furkiozknn.github.io/${otherGame()}/" target="_blank" rel="noopener">${t('another')}</a>` : ''}`;
   $('bAgain').onclick = () => afterBreak(() => (G.daily ? startDaily() : startGame(null)));
   if (ARENA) $('bShare').onclick = () => { sfx('click'); ARENA.share(shareData(win)); };
   $('bMenu').onclick = toMainMenu;
@@ -4901,12 +5108,19 @@ function resetGame() {
   pl.fill(0);
   for (let i = 0; i < PMAX; i++) pPos[i * 3 + 1] = -999;
   pGeo.attributes.position.needsUpdate = true;
+  clearPuffs();
   clearFloatText();
+  clearTimeout(bannerTimer);
+  $('banner').classList.remove('on');
+  updateBossBar(0, 0);
   $('toast').innerHTML = '';
   Object.assign(G, { running: false, over: false, paused: false, gold: START_GOLD, lives: START_LIVES, wave: 0, phase: 'build', queue: [], waveTime: 0,
     pendingBonus: 0, endless: false, enemies: [], towers: [], kills: 0, goldEarned: 0, built: 0, daily: null, dailyBan: null, dailyRec: null, shieldHintShown: false });
   $('bPause').innerHTML = GLYPH.pause;
+  $('bPause').setAttribute('aria-pressed', false);
   shake = 0;
+  saveComboRecord(comboBest); goalsFlush();
+  comboReset(); comboBest = 0; comboNewRec = false;
   lastGold = -1; previewKey = '';
   setBattleMusic(false);
 }
@@ -4914,6 +5128,7 @@ function startGame(run, daily) {
   runAch = [];
   initAudio();
   resetGame();
+  comboRec0 = loadRecords().combo;
   G.running = true; // (a restored run places its barricades through the same checks as play)
   if (daily) { // Daily challenge: today's seed drives the enemy stream (lanes, speeds) and closes one tower type
     G.daily = daily; seed = daily.seed % 2147483646 + 1; G.dailyBan = TOWER_KEYS[Math.floor(daily.rng() * TOWER_KEYS.length)];
@@ -4965,6 +5180,10 @@ function endGame(win) {
   if (win && !G.daily && !G.endless) { award('win'); if (G.lives >= START_LIVES) award('flaw'); }
   if (win && !AUTO && ARENA) { ARENA.award('hisar-win', t('badgeWin')); if (G.lives >= START_LIVES) ARENA.award('hisar-flawless', t('badgeFlawless')); }
   endWin = win;
+  comboNewRec = comboBest >= 5 && comboBest > comboRec0;
+  saveComboRecord(comboBest);
+  goalsFlush();
+  comboReset();
   closePanel();
   setBattleMusic(false);
   sfx(win ? 'win' : 'lose');
@@ -5030,6 +5249,7 @@ function noise(dur, vol, freq, type = 'lowpass', delay = 0, q = 1) {
 }
 const lastSfx = {};
 function sfx(name) {
+  if (name === 'deny') buzz(25); // a refused action is felt as well as heard
   if (!ac || ac.state !== 'running' || master.gain.value < 0.001 || sfxBus.gain.value < 0.001) return;
   const now = ac.currentTime, gap = { bow: 0.06, hit: 0.05, coin: 0.07, boom: 0.08, impact: 0.08, lob: 0.1, splash: 0.1, deflect: 0.06 }[name] ?? 0.03;
   if (lastSfx[name] && now - lastSfx[name] < gap) return;
@@ -5046,6 +5266,7 @@ function sfx(name) {
     case 'build': noise(0.15, 0.2, 300); tone(196, 0.12, 'triangle', 0.15, null, 0.02); tone(294, 0.15, 'triangle', 0.12, null, 0.1); break;
     case 'upgrade': noise(0.12, 0.15, 400); [392, 523, 659].forEach((f, i) => tone(f, 0.2, 'triangle', 0.12, null, 0.05 + i * 0.08)); break;
     case 'click': tone(660, 0.04, 'triangle', 0.06); break;
+    case 'combo': { const f = 520 + Math.min(comboN, 30) * 14; tone(f, 0.1, 'triangle', 0.09); tone(f * 1.5, 0.14, 'triangle', 0.07, null, 0.07); break; }
     case 'deny': tone(180, 0.15, 'square', 0.06, 140); break;
     case 'hurt': noise(0.35, 0.35, 260); tone(150, 0.3, 'sawtooth', 0.12, 70); break;
     case 'horn': [146.8, 220, 293.7].forEach((f, i) => tone(f, 0.9, 'sawtooth', 0.06, f * 0.98, i * 0.03)); break;
