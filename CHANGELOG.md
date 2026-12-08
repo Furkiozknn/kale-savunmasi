@@ -1,5 +1,22 @@
 # Değişiklik günlüğü
 
+## v2.2 · Aralık 2026
+
+Oynanış dengesi, adres ve kayıt verisi (`localStorage`) değişmedi; eski kayıt, rekor ve başarımlarla açılır.
+
+### Yeni / İyileştirilen
+- **Dokunmatik barikat önizlemesi:** Barikat kipinde (`B`) dokunmatik ekranda ilk dokunuş yeni rotayı ve hayalet barikatı gösterir, ikinci dokunuş kurar ya da yıkar.
+- **Mobil ve dil cilası:** Harp Rehberi dar ekranlarda tek sütuna geçer; yatay telefonda alt panel sağ alttaki dalga kutusuyla çakışmaz; üst çubuktaki `AKÇE` birimi İngilizce kipte `GOLD` olur.
+- **Daha hızlı yükleme ve bellek temizliği:** Chibi görselleri varken kullanılmayan 7 düşman/başlık GLB modeli indirilmez (yalnızca chibi yüklenemezse yedek olarak indirilir); harici Google Fonts istekleri kaldırıldı; dekor ve tekne geometrileri temizlenir; su animasyonu duraklatmada/düşük kalitede seyreltilir; barikat önizlemesi ve kayıt yükleme tek Dijkstra geçişiyle çalışır.
+- **Erişilebilirlik ve portal uyumluluğu:** Alt panel ve boss çubuğuna ARIA rolleri, duraklatma/ses düğmelerine `aria-pressed`, hareket azaltma ayarında sayaç animasyonu koruması eklendi; portal ortamlarında dış bağlantılar gizlenir.
+
+### Düzeltilen
+- **Günlük Meydan Okuma kule paneli:** Altın değişince kapalı kule düğmesi canlı güncellemede tıklanabilir görünüyordu; artık kapalı kalır.
+- **Klavye ile kule satışı:** `S` tuşu tek basışta onaysız satıyordu; artık dokunmatik/fare gibi iki adımlı onay ister.
+- **Geç gelen GLB modeli yarışı:** 15 sn zaman aşımı sonrası geç inen düşman GLB modeli chibi sprite'ı bozabiliyordu; artık etkin chibi sprite'ın üstüne yazmaz.
+- **Zırh metni hizalaması:** Kalkanlı düşman uyarısı ve Harp Rehberi metni gerçek zırh hesabıyla (%55 ok hasarı azaltımı) uyumlu hâle getirildi.
+- **Yeniden başlatma ve DPR senkronu:** Yeni oyunda kalan duman/parıltı parçacıkları, dalga afişi zamanlayıcısı ve boss çubuğu temizlenir; dinamik DPR değişiminde parçacık ölçeği senkron kalır; `tapTowerPad` sırasında kaydırma (`enablePan`) da geçici olarak bastırılır; `ArenaCore.his` içindeki `reducedMotion` anahtarı düzeltildi.
+
 ## v2.1 · Kasım 2026
 
 Oynanış, adres ve kayıt verisi değişmedi; eski kayıtla ve rekorla açılır.

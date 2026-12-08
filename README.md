@@ -44,14 +44,15 @@
 
 </details>
 
-## What's new in v2.1 (November 2026)
+## What's new in v2.2 (December 2026)
 
-Current version: **v2.1 · Kasım 2026** (shown on the title screen and in Settings). Full list in Turkish: [CHANGELOG.md](CHANGELOG.md).
+Current version: **v2.2 · Aralık 2026** (shown on the title screen and in Settings). Full history in Turkish: [CHANGELOG.md](CHANGELOG.md).
 
-- **Achievements:** nine local badges (all three tower types at once, a fully upgraded tower, 100 kills, a battering ram down, wave 5 without losing a life, wave 10, victory, flawless victory, wave 20 in endless). Stored only in your browser; the `?auto` bot never writes them.
-- **What's new card** and an "All games" link on the title screen.
-- Share preview (Twitter card, theme colour), Turkish page description, 404 page, touch targets of at least 44 px.
-- Gameplay, address and saved data are unchanged.
+- **Touch barricade preview:** in barricade mode (`B`), the first tap previews the rerouted path and ghost barricade; a second tap confirms placement or removal.
+- **Safer tower selling & Daily Challenge fix:** keyboard `S` now uses two-step confirmation like touch/click, and a banned tower in the Daily Challenge stays disabled during live gold updates.
+- **Mobile, language & accuracy polish:** the War Guide stacks to one column on narrow phones, the landscape phone bottom panel avoids overlapping the wave box, the gold unit translates (`AKÇE` / `GOLD`), and Shieldbearer armour hints match the actual 55% arrow damage reduction.
+- **Leaner loading & performance:** unused enemy/turret GLBs are only fetched as fallbacks if chibi sprites fail, remote Google Fonts requests were removed, scenery/boat geometries are disposed, and water/pathfinding updates are lighter.
+- Gameplay balance, address and saved data are unchanged.
 
 ## How to play
 
@@ -77,7 +78,7 @@ Current version: **v2.1 · Kasım 2026** (shown on the title screen and in Setti
 - **Tower costs & upgrades:** Archer Tower (60 gold), Cannon Bastion (110 gold), and Tar Cauldron (80 gold). Each tower can be upgraded twice. Selling refunds 70% of total gold invested.
 - **Scoring & gold:** Defeating enemies awards gold, and each cleared wave grants a bonus. Calling waves early while attackers remain on the road awards an extra early-call bonus.
 - **Gate penalties:** Raiders and Riders cost 1 life, Shieldbearers cost 2 lives, and Battering Ram bosses cost 6 lives. Enemy health scales with each passing wave.
-- **Armour & resistances:** Armour negates arrow damage completely and halves cannonball impact damage; burning tar ignores armour entirely. Tar slows enemies directly, and spilled puddles slow any units crossing them.
+- **Armour & resistances:** Armour reduces arrow damage by 55% on Shieldbearers and 35% on Battering Rams, and reduces cannonball impact damage by half that percentage (27.5% / 17.5%); burning tar ignores armour entirely. Tar slows enemies directly, and spilled puddles slow any units crossing them.
 - **Enemy progression:** Riders appear starting at wave 3, Shieldbearers join at wave 5, and Battering Ram bosses attack on waves 5, 10, and 15.
 - **Persistence:** Your highest wave is saved in `localStorage`, and personal bests are highlighted on the completion screen.
 
@@ -89,7 +90,7 @@ Current version: **v2.1 · Kasım 2026** (shown on the title screen and in Setti
 |---|---|---|
 | Select a pad or a tower | click / tap | |
 | Build on the selected pad | build panel | `1` `2` `3` |
-| Upgrade / sell / target mode | tower panel | `U` / `S` / `T` |
+| Upgrade / sell / target mode | tower panel | `U` / `S` (×2) / `T` |
 | Start or call the next wave | wave button | `Space` |
 | Pan | drag / one finger | |
 | Rotate | right-drag / two fingers | |
@@ -101,7 +102,7 @@ Current version: **v2.1 · Kasım 2026** (shown on the title screen and in Setti
 
 - **Global hotkeys:** `P` / `Esc` pause (Esc first closes any active panel), `M` music, `X` sound effects, `L` language toggle.
 - **Audio control:** Sound effects and music toggles are accessible from the top-right settings panel and remembered across sessions.
-- **Touch:** Drag to pan, two-finger drag to rotate, pinch to zoom, and tap any stone pad or tower for responsive touch gameplay.
+- **Touch:** Drag to pan, two-finger drag to rotate, pinch to zoom, tap any stone pad or tower, and in barricade mode tap once to preview the new route and again to build or remove.
 - **Speed control:** Toggle between 1x, 2x, and 3x game simulation speeds with `F` or the HUD speed button.
 - **Persistence:** Settings (master, music, and effects volume, TR / EN, Low / High quality, fullscreen) are saved in `localStorage` under `arena.hisar.settings`; current run under `arena.hisar.save`; best wave under `arena.hisar.best`. Initial visit follows browser language; touch devices default to Low quality.
 
