@@ -44,9 +44,15 @@
 
 </details>
 
-## What's new in v2.2 (December 2026)
+## What's new in v2.3 (December 2026)
 
-Current version: **v2.2 · Aralık 2026** (shown on the title screen and in Settings). Full history in Turkish: [CHANGELOG.md](CHANGELOG.md).
+Current version: **v2.3 · Aralık 2026** (shown on the title screen and in Settings). Full history in Turkish: [CHANGELOG.md](CHANGELOG.md).
+
+- **Daily goals:** three goals per local day (defeat enemies, clear waves, upgrade towers, kills per tower type…), progress shown on the title screen, no gold reward and no balance change. Saved under `arena.hisar.goals`.
+- **Kill streak:** chain kills within 2.2 s to build an on-screen streak; your longest streak is kept as a personal best (`arena.hisar.records`).
+- **Impact feedback:** screen shake and short vibration when a ram falls or an enemy reaches the gate; respects the Reduce motion and Vibration settings.
+
+## What's new in v2.2 (December 2026)
 
 - **Touch barricade preview:** in barricade mode (`B`), the first tap previews the rerouted path and ghost barricade; a second tap confirms placement or removal.
 - **Safer tower selling & Daily Challenge fix:** keyboard `S` now uses two-step confirmation like touch/click, and a banned tower in the Daily Challenge stays disabled during live gold updates.

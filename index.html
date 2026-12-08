@@ -1010,6 +1010,24 @@
   .ocard .achgrid li b { display: block; font-family: var(--font-heading); font-size: 13.5px; }
   .ocard .newach { margin: 8px 0 0; font-weight: 700; color: var(--brass-dark); }
   @media (max-width: 480px) { .ocard .achgrid { grid-template-columns: 1fr; } }
+  /* v2.3: kill streak pop and daily goals card */
+  #combo { position: fixed; left: 50%; top: 60%; transform: translate(-50%, -50%); z-index: 6; pointer-events: none; display: none; white-space: nowrap;
+    font-family: var(--font-display); font-size: 30px; letter-spacing: 2px; color: #fff9ed;
+    text-shadow: 0 2px 0 #2a1a0a, 0 0 3px #2a1a0a, 0 0 18px rgba(0, 0, 0, 0.55); }
+  #combo.on { display: block; }
+  #combo.hot { color: #fde68a; }
+  #combo.pop { animation: comboPop 0.22s ease-out; }
+  @keyframes comboPop { 0% { transform: translate(-50%, -50%) scale(1.35); } 100% { transform: translate(-50%, -50%) scale(1); } }
+  @media (prefers-reduced-motion: reduce) { #combo.pop { animation: none; } }
+  html[data-arena-reduced-motion] #combo.pop { animation: none; }
+  @media (max-width: 760px) { #combo { font-size: 24px; top: 56%; } }
+  .ocard .goals { margin: 12px auto 0; max-width: 380px; text-align: left; font-family: var(--font-heading); font-size: 13.5px; background: rgba(255, 252, 242, 0.6); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 12px; }
+  .ocard .goals b { display: block; color: var(--brass-dark); font-size: 13.5px; margin-bottom: 2px; }
+  .ocard .goals ul { list-style: none; margin: 0; padding: 0; }
+  .ocard .goals li { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; color: var(--ink-soft); }
+  .ocard .goals li.on { color: var(--ok); font-weight: 700; }
+  .ocard .goals em { font-style: normal; font-family: var(--font-num); flex: none; }
+  .ocard .goals small { display: block; margin-top: 2px; color: var(--ink-muted); font-size: 12px; }
 </style>
 <script>/*ARENA-KIT:BEGIN v1.3.2 sha256:ce77e23fab7c*/
 /* ARENA-KIT v1 — shared layer for the 21 Claude Game Arena games.
@@ -1990,6 +2008,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
 </div>
 <div id="boss" class="parch" role="status" aria-live="polite"><div id="bossName"></div><div class="bar"><i id="bossBar"></i></div></div>
 <div id="banner"></div>
+<div id="combo" aria-hidden="true"></div>
 
 <div id="wavebox" class="parch">
   <div class="lbl" id="tNext"></div>
@@ -2181,7 +2200,7 @@ const starsFor = (lives) => (lives >= START_LIVES ? 3 : lives >= START_LIVES / 2
 function loadStars() { return Math.max(0, Math.min(3, +store.get('arena.hisar.stars') || 0)); }
 function saveStars(n) { if (n > loadStars()) store.set('arena.hisar.stars', String(n)); }
 // ---------------------------------------------------------------- v2.2: version tag, news card, achievements
-const VERSION = { v: '2.2', tr: 'Aralık 2026', en: 'December 2026' };
+const VERSION = { v: '2.3', tr: 'Aralık 2026', en: 'December 2026' };
 Object.assign(STR.tr, { news: 'Yenilikler', newsTitle: 'Neler yeni?', achTitle: 'Başarımlar', allGames: 'Tüm oyunlar', achNew: 'Yeni başarım: {name}',
   a_tower3: 'Üç sancak', a_tower3d: 'Okçu, top ve katran kulesini aynı anda ayakta tut', a_lvl2: 'Tam donanım', a_lvl2d: 'Bir kuleyi son seviyeye çıkar',
   a_kills100: 'Yüzler düştü', a_kills100d: 'Tek seferde 100 düşmanı alt et', a_ram: 'Koç kırıldı', a_ramd: 'Bir yıkım koçunu devir',
@@ -2193,15 +2212,17 @@ Object.assign(STR.en, { news: 'What’s new', newsTitle: 'What’s new', achTitl
   a_clean5: 'Solid wall', a_clean5d: 'Clear wave 5 without losing a life', a_wave10: 'Halfway there', a_wave10d: 'Clear wave 10',
   a_win: 'The fortress held', a_wind: 'Complete all 15 waves', a_flaw: 'Flawless', a_flawd: 'Win with all 20 lives', a_endless: 'Endless watch', a_endlessd: 'Reach wave 20 in endless mode' });
 const NEWS = {
-  tr: ['Dokunmatik barikat önizlemesi: barikat kipinde ilk dokunuş yeni rotayı gösterir, ikinci dokunuş barikatı kurar veya yıkar.',
+  tr: ['Günlük hedefler: her gün 3 yeni hedef (düşman avla, dalga geç, kule yükselt…); ilerleme ana menüde görünür, tamamlanınca bildirim gelir.',
+    'Seri sayacı: kısa sürede art arda düşman devirince ekranda x3, x4… seri çıkar; en uzun seriniz kişisel rekor olarak saklanır.',
+    'Daha ağır vuruş hissi: koçbaşı yıkılınca ve kaleye düşman ulaşınca ekran sarsılır, destekleyen telefonlarda titreşim gelir (hareket azaltma ve titreşim ayarlarına uyar).',
+    'Dokunmatik barikat önizlemesi: barikat kipinde ilk dokunuş yeni rotayı gösterir, ikinci dokunuş barikatı kurar veya yıkar.',
     'Güvenli kule satışı: klavyede S tuşu da tıpkı dokunmatik gibi iki adımlı onay ister; Günlük Meydan Okumada kapalı kule düğmesi canlı güncellemede açılmaz.',
-    'Mobil ve dil cilası: Harp Rehberi dar ekranlarda tek sütuna geçer, yatay telefonda alt panel dalga kutusuyla çakışmaz, AKÇE/GOLD birimi dile göre değişir.',
-    'Hızlı yükleme ve kararlılık: kullanılmayan 3D modeller indirilmez, harici Google Fonts istekleri kaldırıldı, yeniden başlatmada duman ve afiş temizlenir.',
     'Kayıtların, başarımların ve oyun dengesi aynen korunur.'],
-  en: ['Touch barricade preview: in barricade mode, the first tap previews the new route and the second tap raises or tears down the barricade.',
+  en: ['Daily goals: 3 new goals every day (defeat enemies, clear waves, upgrade towers…); progress shows on the title screen and a toast confirms each one.',
+    'Kill streak: chain kills in quick succession and x3, x4… appears on screen; your longest streak is kept as a personal best.',
+    'Heavier impact: the screen shakes when a ram falls or an enemy reaches the gate, and supporting phones vibrate (follows the Reduce motion and Vibration settings).',
+    'Touch barricade preview: in barricade mode, the first tap previews the new route and the second tap raises or tears down the barricade.',
     'Safer tower selling: the S key now asks for a second press just like touch, and a banned tower in the Daily Challenge stays disabled when gold updates.',
-    'Mobile and language polish: the War Guide stacks cleanly on narrow screens, the landscape phone panel no longer overlaps the wave box, and the gold unit translates (AKÇE/GOLD).',
-    'Faster loading and stability: unused 3D models are skipped, external Google Fonts requests were removed, and puffs and wave banners clear cleanly on restart.',
     'Your saves, achievements and game balance are kept as they were.'],
 };
 const ACH = ['tower3', 'lvl2', 'kills100', 'ram', 'clean5', 'wave10', 'win', 'flaw', 'endless'];
@@ -2217,6 +2238,83 @@ function award(id) {
   toast(t('achNew', { name: t('a_' + id) }), 'good');
   sfx('upgrade');
 }
+// ---------------------------------------------------------------- v2.3: daily goals, kill streak, haptics (no effect on the simulation or balance)
+Object.assign(STR.tr, { goalsTitle: 'Bugünün hedefleri', goalDone: 'Hedef tamam: {name}', goalsAll: 'Bugünün tüm hedefleri tamam!', goalsLine: 'Günlük hedefler: {d}/3',
+  comboLabel: 'x{n} SERİ', comboBest: 'En uzun seri: x{n}', comboNewRec: 'yeni kişisel rekor!', comboRecord: 'Kişisel rekor seri: x{n}',
+  g_kills: '{n} düşman alt et', g_ram: '{n} koçbaşı devir', g_waves: '{n} dalga geç', g_upg: '{n} kule yükselt',
+  g_archer: 'Okçularla {n} düşman alt et', g_cannon: 'Toplarla {n} düşman alt et', g_tar: 'Katranla {n} düşman alt et', g_shield: '{n} Kalkanlı devir' });
+Object.assign(STR.en, { goalsTitle: 'Today’s goals', goalDone: 'Goal complete: {name}', goalsAll: 'All of today’s goals are done!', goalsLine: 'Daily goals: {d}/3',
+  comboLabel: 'x{n} STREAK', comboBest: 'Longest streak: x{n}', comboNewRec: 'new personal best!', comboRecord: 'Best streak: x{n}',
+  g_kills: 'Defeat {n} enemies', g_ram: 'Bring down {n} battering ram(s)', g_waves: 'Clear {n} waves', g_upg: 'Upgrade {n} towers',
+  g_archer: 'Defeat {n} enemies with archers', g_cannon: 'Defeat {n} enemies with cannons', g_tar: 'Defeat {n} enemies with tar', g_shield: 'Defeat {n} shielded enemies' });
+const GOAL_POOL = [{ k: 'kills', n: [60, 90, 130] }, { k: 'ram', n: [1, 1, 2] }, { k: 'waves', n: [4, 6, 8] }, { k: 'upg', n: [2, 3, 4] },
+  { k: 'archer', n: [30, 45, 60] }, { k: 'cannon', n: [25, 40, 55] }, { k: 'tar', n: [20, 30, 40] }, { k: 'shield', n: [8, 12, 18] }];
+const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+// 3 goals per local day, drawn with a private seeded generator (never the game's rand(), so the simulation stays untouched)
+function goalsFor(day) {
+  let s = Math.imul(day, 0x9E3779B1) >>> 0;
+  const r = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  const pool = GOAL_POOL.slice(), out = [];
+  for (let i = 0; i < 3; i++) { const g = pool.splice(Math.floor(r() * pool.length), 1)[0]; out.push({ k: g.k, n: g.n[Math.floor(r() * 3)] }); }
+  return out;
+}
+const goalText = g => t('g_' + g.k, { n: g.n });
+let goalsSt = null, goalsDirty = false;
+function goalsFlush() { if (goalsDirty && goalsSt) { goalsDirty = false; store.set('arena.hisar.goals', JSON.stringify(goalsSt)); } }
+function goalsLoad() {
+  const day = dayKey();
+  if (goalsSt && goalsSt.d === day) return goalsSt;
+  goalsFlush();
+  let o = null;
+  try { o = JSON.parse(store.get('arena.hisar.goals')); } catch (e) { o = null; }
+  goalsSt = o && typeof o === 'object' && o.d === day && o.p && typeof o.p === 'object' && !Array.isArray(o.p) ? o : { d: day, p: {} };
+  return goalsSt;
+}
+const goalProg = (st, g) => Math.max(0, Math.min(g.n, Math.floor(+st.p[g.k]) || 0));
+const goalDoneCount = () => { const st = goalsLoad(); return goalsFor(st.d).filter(g => goalProg(st, g) >= g.n).length; };
+function goalAdd(k, n = 1) {
+  if (AUTO) return; // the bot never touches the player's data
+  const st = goalsLoad(), g = goalsFor(st.d).find(x => x.k === k);
+  if (!g) return;
+  const before = goalProg(st, g);
+  if (before >= g.n) return;
+  st.p[k] = Math.min(g.n, before + n);
+  goalsDirty = true;
+  if (st.p[k] >= g.n) {
+    goalsFlush();
+    toast(t('goalDone', { name: goalText(g) }), 'good');
+    sfx('upgrade');
+    if (goalDoneCount() >= 3) toast(t('goalsAll'), 'good');
+  }
+}
+function goalsHtml() {
+  const st = goalsLoad(), gs = goalsFor(st.d), rec = loadRecords().combo;
+  return `<div class="goals"><b>${t('goalsTitle')} · ${goalDoneCount()}/3</b><ul>${gs.map(g => { const p = goalProg(st, g), ok = p >= g.n;
+    return `<li class="${ok ? 'on' : ''}"><span>${ok ? '★ ' : ''}${goalText(g)}</span><em>${p}/${g.n}</em></li>`; }).join('')}</ul>${rec >= 3 ? `<small>${t('comboRecord', { n: rec })}</small>` : ''}</div>`;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) goalsFlush(); });
+addEventListener('pagehide', goalsFlush);
+function loadRecords() { let o = null; try { o = JSON.parse(store.get('arena.hisar.records')); } catch (e) { o = null; } return { combo: o && Number.isFinite(+o.combo) && +o.combo > 0 ? Math.floor(+o.combo) : 0 }; }
+function saveComboRecord(n) { if (!AUTO && n >= 3 && n > loadRecords().combo) store.set('arena.hisar.records', JSON.stringify({ combo: n })); }
+// kill streak: kills less than 2.2 s of game time apart chain; from x3 on the count shows in the middle of the screen
+let comboN = 0, comboT = 0, comboBest = 0, comboRec0 = 0, comboNewRec = false;
+function comboKill() {
+  if (AUTO) return;
+  comboN = comboT > 0 ? comboN + 1 : 1;
+  comboT = 2.2;
+  if (comboN > comboBest) comboBest = comboN;
+  if (comboN < 3) return;
+  const el = document.getElementById('combo');
+  el.textContent = t('comboLabel', { n: comboN });
+  el.classList.add('on');
+  el.classList.toggle('hot', comboN >= 10);
+  if (!G.reduced) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  if (comboN === 5 || comboN % 10 === 0) { sfx('combo'); buzz(18); }
+}
+function comboReset() { comboN = 0; comboT = 0; document.getElementById('combo').classList.remove('on', 'pop', 'hot'); }
+function comboTick(dt) { if (comboT > 0 && (comboT -= dt) <= 0) comboReset(); }
+// short vibration (also guards against browsers where Arena's vibrate wrapper could not attach); silent for the bot and where unsupported
+function buzz(p) { if (AUTO || (ARENA && ARENA.settings && ARENA.settings.vibration === false) || !navigator.vibrate) return; try { navigator.vibrate(p); } catch (e) { /* refused */ } }
 const verText = () => `v${VERSION.v} · ${VERSION[lang] || VERSION.tr}`;
 function fillNews() {
   const have = loadAch(), n = ACH.filter(id => have[id]).length;
@@ -3932,6 +4030,13 @@ function kill(e, tower) {
   if (e.type === 'ram') award('ram');
   if (tower) tower.kills++;
   addGold(e.gold);
+  if (!AUTO) { // v2.3 feedback and goals: presentation only
+    comboKill();
+    goalAdd('kills');
+    if (tower) goalAdd(tower.type);
+    if (e.type === 'shield') goalAdd('shield');
+    if (e.type === 'ram') { goalAdd('ram'); buzz([30, 20, 60]); if (!G.reduced) shake = Math.max(shake, 0.35); }
+  }
   emit(e.x, 0.9, e.z, e.type === 'ram' ? 40 : 12, e.type === 'ram' ? 0x8a6a4a : 0xd9c7a0, 3.5, 0.7);
   floatText('+' + e.gold, e.x, ENEMIES[e.type].h * ENEMY_SCALE[e.type] + 0.55 + e.gy, e.z, 'gold');
   sfx('coin');
@@ -3945,6 +4050,7 @@ function reachEnd(e) {
     f.style.transition = 'none'; f.style.opacity = '1';
     requestAnimationFrame(() => { f.style.transition = 'opacity .7s'; f.style.opacity = '0'; });
   }
+  if (!AUTO) { buzz([40, 30, 40]); if (!G.reduced) shake = Math.max(shake, 0.22); }
   emit(25, 1.5, e.z * 0.3, 18, 0xb91c1c, 3, 0.6);
   sfx('hurt');
   updateHUD();
@@ -3965,6 +4071,7 @@ function buildTower(pad, type) {
   if (new Set(G.towers.map(x => x.type)).size >= 3) award('tower3');
   emit(pad.x, 0.6, pad.z, 22, 0xcbbd9f, 4, 0.6);
   FX.dust(pad.x, pad.z, 10);
+  buzz(12);
   sfx('build');
   if (!AUTO) toast(t('built', { name: t(type + 'Name') }), 'good');
   updateHUD();
@@ -4001,6 +4108,8 @@ function upgradeTower(tw) {
   if (G.gold < cost) { toast(t('noGold'), 'bad'); sfx('deny'); return; }
   G.gold -= cost; tw.spent += cost; tw.level++;
   if (tw.level >= 2) award('lvl2');
+  goalAdd('upg');
+  buzz([15, 20, 15]);
   makeTowerMesh(tw);
   emit(tw.pad.x, 2.5, tw.pad.z, 26, ACCENT, 4, 0.7);
   FX.dust(tw.pad.x, tw.pad.z, 8);
@@ -4058,6 +4167,7 @@ function fire(tw, e) {
 
 // ---------------------------------------------------------------- simulation
 function update(dt) {
+  if (!AUTO) comboTick(dt);
   // spawning
   if (G.queue.length) {
     G.waveTime += dt;
@@ -4155,6 +4265,7 @@ function update(dt) {
       saveBest(G.wave);
     }
     sfx('clear');
+    if (!AUTO) { goalAdd('waves'); goalsFlush(); saveComboRecord(comboBest); buzz(20); }
     if (G.wave >= 5 && G.lives >= START_LIVES) award('clean5');
     if (G.wave >= 10) award('wave10');
     if (G.endless && G.wave >= 20) award('endless');
@@ -4705,6 +4816,7 @@ function applyLang() {
   tip('bWall', 'wallBtn', 'B'); tip('bSpeed', 'speed', 'F'); tip('bPause', 'pause', 'P'); tip('bSound', 'sound'); tip('bLang', 'language', 'L');
   $('bossName').textContent = t('ram');
   $('tNext').textContent = t('next');
+  if (comboN >= 3) $('combo').textContent = t('comboLabel', { n: comboN });
   previewKey = '';
   updateHUD();
   if (sel) { if (sel.tower) showTower(sel.tower); else showBuild(sel.pad); }
@@ -4742,6 +4854,7 @@ function setPaused(on) {
   if (on) setWallMode(false);
   $('bPause').innerHTML = on ? GLYPH.play : GLYPH.pause;
   $('bPause').setAttribute('aria-pressed', on);
+  $('combo').classList.toggle('on', !on && comboN >= 3 && comboT > 0);
   if (on) showScreen('pause'); else hideScreen();
   updateHUD();
 }
@@ -4866,6 +4979,7 @@ function fillTitle() {
     <div class="row"><button class="primary big" id="bPlay" data-key="play" data-focus ${assetState.done && !glFail ? '' : 'disabled'}>${playLabel()}</button>${run ? `<button class="big" id="bCont" data-key="cont" ${assetState.done && !glFail ? '' : 'disabled'}>${t('continue', { n: run.wave + 1 })}</button>` : ''}</div>
     ${ARENA ? `<div class="row"><button id="bDaily" data-key="daily" ${assetState.done && !glFail ? '' : 'disabled'}>${ico('wave')} ${t('daily')} <small>(${dailyInfo()})</small></button></div>` : ''}
     <div class="row"><button id="bGuide" data-key="guide">${ico('target')} ${t('guide')}</button><button id="bSet" data-key="set">${GLYPH.gear} ${t('settings')}</button><button id="bLang2" data-key="lang">${lang === 'tr' ? 'English' : 'Türkçe'}</button></div>
+    ${goalsHtml()}
     <p class="ctl">${t(COARSE ? 'controlsTouch' : 'controls')}</p>${best ? `<div class="best">${ico('trophy')} ${t('best', { n: best })}${loadStars() ? ` · ${starRow(loadStars())}` : ''}</div>` : ''}
     <div class="links"><button id="bNews" data-key="news">${verText()} · ${t('news')}</button>${portal ? '' : `<a id="aHub" href="https://furkiozknn.github.io/" target="_blank" rel="noopener">${t('allGames')}</a>`}</div>
     ${portal ? `<span class="foot">${t('footer')}</span>` : `<a class="foot" href="${ARENA_URL}" target="_blank" rel="noopener">${t('footer')}</a>`}`;
@@ -4971,6 +5085,8 @@ function fillOver() {
     ${endStars ? `<div class="newbest">${starRow(endStars)} ${t('starsLine', { n: endStars })}</div>` : ''}
     ${endRecord ? `<div class="newbest">${ico('trophy')} ${t('newBest')}</div>` : ''}
     <div class="estats"><div><b>${G.wave}</b><small>${t('statWave')}</small></div><div><b>${G.kills}</b><small>${t('statKills')}</small></div><div><b>${G.goldEarned}</b><small>${t('statGold')}</small></div><div><b>${G.built}</b><small>${t('statTowers')}</small></div></div>
+    ${comboBest >= 3 ? `<p class="ctl">${t('comboBest', { n: comboBest })}${comboNewRec ? ' · ' + t('comboNewRec') : ''}</p>` : ''}
+    ${AUTO ? '' : `<p class="ctl">${t('goalsLine', { d: goalDoneCount() })}</p>`}
     ${runAch.length ? `<p class="newach">★ ${runAch.map(id => t('a_' + id)).join(' · ')}</p>` : ''}
     ${G.dailyRec ? `<p class="ctl">${t('dailyOver', { s: G.dailyRec.streak, b: G.dailyRec.best })}</p>` : ''}
     <div class="row"><button class="primary big" id="bAgain" data-key="again" data-focus>${t('again')}</button>${win ? `<button class="big" id="bEndless" data-key="endless">${t('endless')}</button>` : ''}${ARENA ? `<button class="big" id="bShare" data-key="share">${t('share')}</button>` : ''}<button class="big" id="bMenu" data-key="menu">${t('mainMenu')}</button></div>
@@ -5003,6 +5119,8 @@ function resetGame() {
   $('bPause').innerHTML = GLYPH.pause;
   $('bPause').setAttribute('aria-pressed', false);
   shake = 0;
+  saveComboRecord(comboBest); goalsFlush();
+  comboReset(); comboBest = 0; comboNewRec = false;
   lastGold = -1; previewKey = '';
   setBattleMusic(false);
 }
@@ -5010,6 +5128,7 @@ function startGame(run, daily) {
   runAch = [];
   initAudio();
   resetGame();
+  comboRec0 = loadRecords().combo;
   G.running = true; // (a restored run places its barricades through the same checks as play)
   if (daily) { // Daily challenge: today's seed drives the enemy stream (lanes, speeds) and closes one tower type
     G.daily = daily; seed = daily.seed % 2147483646 + 1; G.dailyBan = TOWER_KEYS[Math.floor(daily.rng() * TOWER_KEYS.length)];
@@ -5061,6 +5180,10 @@ function endGame(win) {
   if (win && !G.daily && !G.endless) { award('win'); if (G.lives >= START_LIVES) award('flaw'); }
   if (win && !AUTO && ARENA) { ARENA.award('hisar-win', t('badgeWin')); if (G.lives >= START_LIVES) ARENA.award('hisar-flawless', t('badgeFlawless')); }
   endWin = win;
+  comboNewRec = comboBest >= 5 && comboBest > comboRec0;
+  saveComboRecord(comboBest);
+  goalsFlush();
+  comboReset();
   closePanel();
   setBattleMusic(false);
   sfx(win ? 'win' : 'lose');
@@ -5126,6 +5249,7 @@ function noise(dur, vol, freq, type = 'lowpass', delay = 0, q = 1) {
 }
 const lastSfx = {};
 function sfx(name) {
+  if (name === 'deny') buzz(25); // a refused action is felt as well as heard
   if (!ac || ac.state !== 'running' || master.gain.value < 0.001 || sfxBus.gain.value < 0.001) return;
   const now = ac.currentTime, gap = { bow: 0.06, hit: 0.05, coin: 0.07, boom: 0.08, impact: 0.08, lob: 0.1, splash: 0.1, deflect: 0.06 }[name] ?? 0.03;
   if (lastSfx[name] && now - lastSfx[name] < gap) return;
@@ -5142,6 +5266,7 @@ function sfx(name) {
     case 'build': noise(0.15, 0.2, 300); tone(196, 0.12, 'triangle', 0.15, null, 0.02); tone(294, 0.15, 'triangle', 0.12, null, 0.1); break;
     case 'upgrade': noise(0.12, 0.15, 400); [392, 523, 659].forEach((f, i) => tone(f, 0.2, 'triangle', 0.12, null, 0.05 + i * 0.08)); break;
     case 'click': tone(660, 0.04, 'triangle', 0.06); break;
+    case 'combo': { const f = 520 + Math.min(comboN, 30) * 14; tone(f, 0.1, 'triangle', 0.09); tone(f * 1.5, 0.14, 'triangle', 0.07, null, 0.07); break; }
     case 'deny': tone(180, 0.15, 'square', 0.06, 140); break;
     case 'hurt': noise(0.35, 0.35, 260); tone(150, 0.3, 'sawtooth', 0.12, 70); break;
     case 'horn': [146.8, 220, 293.7].forEach((f, i) => tone(f, 0.9, 'sawtooth', 0.06, f * 0.98, i * 0.03)); break;

@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## v2.3 · Aralık 2026
+
+Oynanış dengesi, puanlama, dalga üretimi ve adres değişmedi; yeni özellikler yalnızca ekleme olarak gelir, eski kayıtla açılır.
+
+### Yeni
+- **Günlük hedefler:** Her yerel günde 3 hedef (düşman alt et, koçbaşı devir, dalga geç, kule yükselt, okçu/top/katran ile düşman alt et, Kalkanlı devir). Hedefler tarihe göre sabit seçilir, ilerleme günün tüm oyunlarında birikir. Ana menüde ilerleme, bitiş kartında özet görünür; tamamlanınca bildirim gelir. Ödül yoktur, oyun dengesi etkilenmez. Kayıt anahtarı: `arena.hisar.goals`.
+- **Seri sayacı:** 2,2 sn içinde art arda devrilen düşmanlar seri oluşturur; x3'ten itibaren ekranda `x{n} SERİ` görünür, x5'te ve her 10'da kısa bir ses çalar. En uzun seri bitiş kartında gösterilir, kişisel rekor `arena.hisar.records` anahtarında saklanır.
+- **Vuruş hissi:** Koçbaşı devrilince ve düşman kaleye ulaşınca ekran sarsılır; kule kurma/yükseltme, dalga bitişi, koçbaşı, can kaybı ve reddedilen eylemlerde kısa titreşim (destekleyen cihazlarda). Hareket azaltma ayarı sarsıntıyı ve seri animasyonunu kapatır; titreşim ayarı titreşimi kapatır. Bot (`?auto`) hiçbirini kullanmaz ve kayıt yazmaz.
+
 ## v2.2 · Aralık 2026
 
 Oynanış dengesi, adres ve kayıt verisi (`localStorage`) değişmedi; eski kayıt, rekor ve başarımlarla açılır.
