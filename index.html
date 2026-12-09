@@ -527,6 +527,9 @@
     box-shadow: 0 6px 18px rgba(18, 21, 27, 0.45);
   }
   #banner .ic { width: 26px; height: 26px; }
+  #banner em { font-style: normal; font-size: 14px; color: var(--ink-soft); align-self: center; border-left: 1.5px solid var(--rule); padding-left: 12px; }
+  #wavePreview .wproad { font-size: 13px; color: var(--ink-soft); }
+  .card.pick { outline: 3px solid #d97706; outline-offset: 1px; background: #fff3d1; }
   @keyframes bannerIn {
     0% { opacity: 0; transform: translate(-50%, -50%) scale(.85); }
     15%, 75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -2092,6 +2095,10 @@ const STR = {
     guideRule2: '<b>Koçbaşı Kuşatması (Dalga 5, 10, 15):</b> Surları aşarsa 6 can götürür! Top atışlarını koçbaşına yoğunlaştırın.',
     guideRule3: '<b>Erken Çağrı Bonusu:</b> Mevcut dalga bitmeden sonrakini çağırarak hazineye ekstra altın kazandırın.',
     guideRule4: '<b>Yol Mühendisi (B):</b> Yola ve çayıra barikat kurun (20 altın), düşmanı kulelerin önünde dolaştırın. Yolu tamamen kapatan barikat kurulamaz.',
+    roadN: 'K', roadS: 'G', roadSplit: 'Yol dağılımı · Kuzey yol: {a} · Güney yol: {b}',
+    tapRange: 'Menzil gösteriliyor · kurmak için tekrar dokun',
+    hintWall: 'İpucu: Barikat (B) ile yolu uzat; düşman kulelerinin önünde daha uzun yürür.',
+    hintEarly: 'İpucu: Yol temizlenmeden sonraki dalgayı çağırırsan ekstra altın kazanırsın.',
     wallBtn: 'Barikat', wallHint: 'Yol Mühendisi: yola ya da çayıra tıkla, barikat kur ({n} altın). Barikata tıkla: yık. B / Esc: çık.',
     wallTapConfirm: 'Kurmak için aynı yere tekrar dokun ({n} altın)', wallTapRemove: 'Yıkmak için aynı yere tekrar dokun',
     wallBuilt: 'Barikat kuruldu', wallBuiltLonger: 'Barikat kuruldu · yol {n} m uzadı', wallRemoved: 'Barikat yıkıldı +{n} altın',
@@ -2141,6 +2148,10 @@ const STR = {
     guideRule2: '<b>Battering Rams (Waves 5, 10, 15):</b> Breaching costs 6 lives! Focus heavy artillery on the ram.',
     guideRule3: '<b>Early Call Bonus:</b> Calling the next wave before the road clears awards substantial bonus gold.',
     guideRule4: '<b>Path Engineer (B):</b> Raise barricades (20 gold) on the road and the meadow to march the enemy past your towers. A barricade that seals the way is refused.',
+    roadN: 'N', roadS: 'S', roadSplit: 'Road split · North road: {a} · South road: {b}',
+    tapRange: 'Showing range · tap again to build',
+    hintWall: 'Tip: use Barricade (B) to lengthen the road; foes walk longer past your towers.',
+    hintEarly: 'Tip: calling the next wave before the road clears earns bonus gold.',
     wallBtn: 'Barricade', wallHint: 'Path Engineer: click the road or the meadow to raise a barricade ({n} gold). Click a barricade to tear it down. B / Esc: done.',
     wallTapConfirm: 'Tap the same spot again to raise ({n} gold)', wallTapRemove: 'Tap the same spot again to tear down',
     wallBuilt: 'Barricade raised', wallBuiltLonger: 'Barricade raised · the road is {n} m longer', wallRemoved: 'Barricade torn down +{n} gold',
@@ -2200,7 +2211,7 @@ const starsFor = (lives) => (lives >= START_LIVES ? 3 : lives >= START_LIVES / 2
 function loadStars() { return Math.max(0, Math.min(3, +store.get('arena.hisar.stars') || 0)); }
 function saveStars(n) { if (n > loadStars()) store.set('arena.hisar.stars', String(n)); }
 // ---------------------------------------------------------------- v2.2: version tag, news card, achievements
-const VERSION = { v: '2.3', tr: 'Aralık 2026', en: 'December 2026' };
+const VERSION = { v: '2.4', tr: 'Aralık 2026', en: 'December 2026' };
 Object.assign(STR.tr, { news: 'Yenilikler', newsTitle: 'Neler yeni?', achTitle: 'Başarımlar', allGames: 'Tüm oyunlar', achNew: 'Yeni başarım: {name}',
   a_tower3: 'Üç sancak', a_tower3d: 'Okçu, top ve katran kulesini aynı anda ayakta tut', a_lvl2: 'Tam donanım', a_lvl2d: 'Bir kuleyi son seviyeye çıkar',
   a_kills100: 'Yüzler düştü', a_kills100d: 'Tek seferde 100 düşmanı alt et', a_ram: 'Koç kırıldı', a_ramd: 'Bir yıkım koçunu devir',
@@ -2212,17 +2223,17 @@ Object.assign(STR.en, { news: 'What’s new', newsTitle: 'What’s new', achTitl
   a_clean5: 'Solid wall', a_clean5d: 'Clear wave 5 without losing a life', a_wave10: 'Halfway there', a_wave10d: 'Clear wave 10',
   a_win: 'The fortress held', a_wind: 'Complete all 15 waves', a_flaw: 'Flawless', a_flawd: 'Win with all 20 lives', a_endless: 'Endless watch', a_endlessd: 'Reach wave 20 in endless mode' });
 const NEWS = {
-  tr: ['Günlük hedefler: her gün 3 yeni hedef (düşman avla, dalga geç, kule yükselt…); ilerleme ana menüde görünür, tamamlanınca bildirim gelir.',
+  tr: ['Dalga yol dağılımı: sıradaki dalganın kuzey ve güney yoldan kaç düşmanla geleceği dalga kutusunda ve dalga afişinde görünür (K 7 · G 5).',
+    'Dokunmatikte menzil önizlemesi: kule kartına ilk dokunuş menzil halkasını gösterir, ikinci dokunuş kurar.',
+    'Uyarlanır ipuçları: erken dalgada barikatsız can kaybedersen ya da altın biriktirip erken çağrıyı hiç kullanmazsan tek seferlik kısa bir ipucu çıkar.',
+    'Günlük hedefler: her gün 3 yeni hedef (düşman avla, dalga geç, kule yükselt…); ilerleme ana menüde görünür, tamamlanınca bildirim gelir.',
     'Seri sayacı: kısa sürede art arda düşman devirince ekranda x3, x4… seri çıkar; en uzun seriniz kişisel rekor olarak saklanır.',
-    'Daha ağır vuruş hissi: koçbaşı yıkılınca ve kaleye düşman ulaşınca ekran sarsılır, destekleyen telefonlarda titreşim gelir (hareket azaltma ve titreşim ayarlarına uyar).',
-    'Dokunmatik barikat önizlemesi: barikat kipinde ilk dokunuş yeni rotayı gösterir, ikinci dokunuş barikatı kurar veya yıkar.',
-    'Güvenli kule satışı: klavyede S tuşu da tıpkı dokunmatik gibi iki adımlı onay ister; Günlük Meydan Okumada kapalı kule düğmesi canlı güncellemede açılmaz.',
     'Kayıtların, başarımların ve oyun dengesi aynen korunur.'],
-  en: ['Daily goals: 3 new goals every day (defeat enemies, clear waves, upgrade towers…); progress shows on the title screen and a toast confirms each one.',
+  en: ['Wave road split: the wave box and banner now show how many enemies of the next wave take the north and south road (N 7 · S 5).',
+    'Touch range preview: the first tap on a tower card shows its range ring, the second tap builds it.',
+    'Adaptive tips: leaking early without any barricade, or hoarding gold without ever calling a wave early, shows a short one-time tip.',
+    'Daily goals: 3 new goals every day (defeat enemies, clear waves, upgrade towers…); progress shows on the title screen and a toast confirms each one.',
     'Kill streak: chain kills in quick succession and x3, x4… appears on screen; your longest streak is kept as a personal best.',
-    'Heavier impact: the screen shakes when a ram falls or an enemy reaches the gate, and supporting phones vibrate (follows the Reduce motion and Vibration settings).',
-    'Touch barricade preview: in barricade mode, the first tap previews the new route and the second tap raises or tears down the barricade.',
-    'Safer tower selling: the S key now asks for a second press just like touch, and a banned tower in the Daily Challenge stays disabled when gold updates.',
     'Your saves, achievements and game balance are kept as they were.'],
 };
 const ACH = ['tower3', 'lvl2', 'kills100', 'ram', 'clean5', 'wave10', 'win', 'flaw', 'endless'];
@@ -3956,6 +3967,12 @@ function waveCounts(w) {
   return c;
 }
 
+// v2.4: how many of a wave's enemies take each road (read-only view of makeWave, [north, south])
+function waveRoads(w) { const r = [0, 0]; for (const s of makeWave(w)) r[s.path]++; return r; }
+function roadLabel(w) { const [a, b] = waveRoads(w); return `${t('roadN')} ${a} · ${t('roadS')} ${b}`; }
+function roadTitle(w) { const [a, b] = waveRoads(w); return t('roadSplit', { a, b }); }
+let earlyUsed = false, earlyHintDone = false; // v2.4 adaptive hints (presentation only)
+
 const _pt = {};
 function spawn(type, pathIdx) {
   const E = ENEMIES[type], hp = E.hp * hpMul(G.wave);
@@ -3974,7 +3991,7 @@ function canCallWave() { return G.running && !G.over && !G.paused && !G.queue.le
 function startWave() {
   if (!canCallWave()) return;
   if (G.phase === 'wave' && G.enemies.length) {
-    const b = 8 + G.wave * 2; addGold(b); toast(t('early', { n: b }), 'good');
+    const b = 8 + G.wave * 2; addGold(b); toast(t('early', { n: b }), 'good'); earlyUsed = true;
   }
   G.wave++;
   G.phase = 'wave';
@@ -4050,7 +4067,11 @@ function reachEnd(e) {
     f.style.transition = 'none'; f.style.opacity = '1';
     requestAnimationFrame(() => { f.style.transition = 'opacity .7s'; f.style.opacity = '0'; });
   }
-  if (!AUTO) { buzz([40, 30, 40]); if (!G.reduced) shake = Math.max(shake, 0.22); }
+  if (!AUTO) {
+    buzz([40, 30, 40]); if (!G.reduced) shake = Math.max(shake, 0.22);
+    // v2.4: an early leak without a single barricade points at the Path Engineer, once ever
+    if (G.wave <= 4 && wallCount === 0 && ARENA && ARENA.hint) ARENA.hint('wall', t('hintWall'), { ms: 6000 });
+  }
   emit(25, 1.5, e.z * 0.3, 18, 0xb91c1c, 3, 0.6);
   sfx('hurt');
   updateHUD();
@@ -4456,13 +4477,13 @@ function showRing(x, z, r) { ring.position.set(x, 0.36, z); disc.position.set(x,
 function hideRing() { ring.visible = disc.visible = false; }
 
 const panel = document.getElementById('panel');
-let panelKey = '', tapTowerPad = null, sellArmTimer = 0;
+let panelKey = '', tapTowerPad = null, sellArmTimer = 0, touchPick = '';
 const restoreControls = () => {
   controls.enableRotate = true;
   controls.enablePan = true;
   tapTowerPad = null;
 };
-function closePanel() { clearTimeout(sellArmTimer); sel = null; panelKey = ''; panel.classList.add('hidden'); hideRing(); refreshPadColors(); restoreControls(); }
+function closePanel() { clearTimeout(sellArmTimer); touchPick = ''; sel = null; panelKey = ''; panel.classList.add('hidden'); hideRing(); refreshPadColors(); restoreControls(); }
 function selectPad(pad) {
   if (!pad) { closePanel(); return; }
   if (pad.tower) showTower(pad.tower); else showBuild(pad);
@@ -4471,6 +4492,7 @@ function selectPad(pad) {
 const closeBtn = () => `<button class="x" data-act="close" aria-label="${t('close')}">✕</button>`;
 function showBuild(pad) {
   sel = { pad };
+  touchPick = '';
   panelKey = '';
   panel.setAttribute('aria-label', t('build'));
   panel.innerHTML = `<div class="sheet-handle" data-act="close" aria-hidden="true"></div><div class="ph"><span>${t('build')}</span>${closeBtn()}</div><div class="cards">` +
@@ -4556,7 +4578,15 @@ panel.addEventListener('click', ev => {
   initAudio();
   const act = b.dataset.act;
   if (act === 'close') closePanel();
-  else if (act === 'build' && sel) { if (buildTower(sel.pad, b.dataset.type)) { if (isCoarse()) closePanel(); else showTower(sel.pad.tower); } } // phone: the tower sheet sat over Wave/Start, its Sell took the next tap
+  else if (act === 'build' && sel && ev.pointerType === 'touch' && touchPick !== b.dataset.type) { // v2.4: first touch only shows the range, the second builds
+    touchPick = b.dataset.type;
+    panel.querySelectorAll('.card.pick').forEach(c => c.classList.remove('pick'));
+    b.classList.add('pick');
+    showRing(sel.pad.x, sel.pad.z, TOWERS[touchPick].range[0]);
+    toast(t('tapRange'));
+    sfx('click');
+  }
+  else if (act === 'build' && sel) { touchPick = ''; if (buildTower(sel.pad, b.dataset.type)) { if (isCoarse()) closePanel(); else showTower(sel.pad.tower); } } // phone: the tower sheet sat over Wave/Start, its Sell took the next tap
   else if (act === 'upgrade' && sel?.tower) upgradeTower(sel.tower);
   else if (act === 'sell' && sel?.tower) armOrSell(b, false); // two taps: the first only arms the button
   else if (act === 'mode' && sel?.tower) cycleMode(sel.tower);
@@ -4689,7 +4719,13 @@ function updateHUD() {
   if (pk !== previewKey) {
     previewKey = pk;
     const wc = (G.endless || nextW <= MAX_WAVES) ? waveCounts(nextW) : {};
-    $('wavePreview').innerHTML = ENEMY_KEYS.filter(k => wc[k]).map(k => `<span title="${t(k)}">${ico(k)} ${wc[k]}</span>`).join('');
+    $('wavePreview').innerHTML = ENEMY_KEYS.filter(k => wc[k]).map(k => `<span title="${t(k)}">${ico(k)} ${wc[k]}</span>`).join('') +
+      (Object.keys(wc).length ? `<span class="wproad" title="${roadTitle(nextW)}" aria-label="${roadTitle(nextW)}">${roadLabel(nextW)}</span>` : '');
+  }
+  // v2.4: a player who never calls a wave early while gold piles up learns about the bonus once
+  if (!AUTO && !earlyHintDone && !earlyUsed && G.running && G.phase === 'wave' && !G.queue.length && G.enemies.length && G.wave >= 2 && G.wave <= 6 && G.gold >= 100) {
+    earlyHintDone = true;
+    if (ARENA && ARENA.hint) ARENA.hint('early', t('hintEarly'), { ms: 6000 });
   }
   if (G.gold !== lastGold) { lastGold = G.gold; refreshPanel(); }
 }
@@ -4705,7 +4741,7 @@ function toast(msg, kind = 'info') {
 let bannerTimer = 0;
 function waveBanner(w, boss) {
   const el = $('banner'), wc = waveCounts(w);
-  el.innerHTML = `<b>${t('wave')} ${w}</b><span>${ENEMY_KEYS.filter(k => wc[k]).map(k => `${ico(k)} ${wc[k]}`).join('')}</span>`;
+  el.innerHTML = `<b>${t('wave')} ${w}</b><span>${ENEMY_KEYS.filter(k => wc[k]).map(k => `${ico(k)} ${wc[k]}`).join('')}<em title="${roadTitle(w)}">${roadLabel(w)}</em></span>`;
   el.className = boss ? 'boss' : '';
   void el.offsetWidth; // restart the animation (once per wave)
   el.style.top = '';
