@@ -44,9 +44,15 @@
 
 </details>
 
-## What's new in v2.3 (December 2026)
+## What's new in v2.4 (December 2026)
 
-Current version: **v2.3 · Aralık 2026** (shown on the title screen and in Settings). Full history in Turkish: [CHANGELOG.md](CHANGELOG.md).
+Current version: **v2.4 · Aralık 2026** (shown on the title screen and in Settings). Full history in Turkish: [CHANGELOG.md](CHANGELOG.md).
+
+- **Wave road split:** the wave box and banner show how many enemies of the next wave take the north and south road (`N 7 · S 5`); read-only, no balance change.
+- **Touch range preview:** on touch screens the first tap on a tower card shows its range ring, the second tap builds it.
+- **Adaptive tips:** one-time tips for the Barricade tool (after an early leak with no barricade) and for the early-call bonus (gold piling up, never used).
+
+## What's new in v2.3 (December 2026)
 
 - **Daily goals:** three goals per local day (defeat enemies, clear waves, upgrade towers, kills per tower type…), progress shown on the title screen, no gold reward and no balance change. Saved under `arena.hisar.goals`.
 - **Kill streak:** chain kills within 2.2 s to build an on-screen streak; your longest streak is kept as a personal best (`arena.hisar.records`).

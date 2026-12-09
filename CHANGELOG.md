@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## v2.4 · Aralık 2026
+
+Oynanış dengesi, puanlama, dalga üretimi ve kayıt verisi değişmedi; yeni özellikler yalnızca ekleme olarak gelir. Yeni kayıt anahtarı yok (ipuçları Arena'nın mevcut `hints.v1` kaydını kullanır).
+
+### Yeni
+- **Dalga yol dağılımı:** Dalga kutusundaki önizleme ve dalga afişi, sıradaki dalganın kuzey ve güney yoldan kaç düşmanla geleceğini gösterir (`K 7 · G 5`). Değerler `makeWave` çıktısından yalnızca okunur; erken çağrı ve barikat kararı için bilgi verir.
+- **Dokunmatikte menzil önizlemesi:** Kaide paneli açıkken kule kartına ilk dokunuş menzil halkasını gösterir ve kartı vurgular, aynı karta ikinci dokunuş kurar. Fare ve klavye tek adımda kurmaya devam eder.
+- **Uyarlanır ipuçları:** İlk 4 dalgada hiç barikat kurmadan can kaybedilirse "Barikat (B)" ipucu; 2-6. dalgalarda altın birikirken erken çağrı hiç kullanılmamışsa erken çağrı ipucu çıkar. Her biri tek seferliktir, bot (`?auto`) hiçbirini göstermez.
+
 ## v2.3 · Aralık 2026
 
 Oynanış dengesi, puanlama, dalga üretimi ve adres değişmedi; yeni özellikler yalnızca ekleme olarak gelir, eski kayıtla açılır.
